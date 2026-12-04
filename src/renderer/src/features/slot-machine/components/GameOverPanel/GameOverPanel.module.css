@@ -87,12 +87,8 @@
 
 /* Pinned low so Restart Game sits in the thumb zone on phones. */
 .actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
   margin-top: auto;
-}
-
-.hint {
-  margin: var(--space-3) 0;
-  text-align: center;
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
 }

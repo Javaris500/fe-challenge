@@ -65,7 +65,6 @@ export function GameOverPanel({
           <Button variant="primary" size="lg" block onClick={onRestart} data-autofocus>
             Restart Game
           </Button>
-          <p className={styles.hint}>Reboot cluster</p>
           <Button block onClick={onOpenLeaderboard}>
             View leaderboard
           </Button>
