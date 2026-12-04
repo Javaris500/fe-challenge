@@ -65,13 +65,13 @@ describe('database', () => {
       ['agent', 'agent', 'prompt'],
       ['agent', 'prompt', 'agent']
     ]
-    recordSpin(db, gameId, grid[1], 30, 60, grid)
+    recordSpin(db, gameId, grid[1], 35, 60, grid)
     recordSpin(db, gameId, ['agent', 'token', 'prompt'], 10, 0)
     expect(getOpenGame(db, playerId)?.spins).toEqual([
-      { reels: grid[1], bet: 30, payout: 60, grid },
+      { reels: grid[1], bet: 35, payout: 60, grid },
       { reels: ['agent', 'token', 'prompt'], bet: 10, payout: 0, grid: null }
     ])
-    expect(endGame(db, gameId).endingBalance).toBe(120)
+    expect(endGame(db, gameId).endingBalance).toBe(115)
   })
 
   it("closes games left open by a crash on startup, except each player's latest", () => {

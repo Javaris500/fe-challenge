@@ -4,10 +4,11 @@ import { cryptoRandom, pickWeighted, type RandomFn, type Weighted } from './rng'
 export type ReelWeights = Record<SymbolId, number>
 
 /**
- * Equal weights: 27 equally likely results, which the paytable's 79.6%
- * assumes. Re-run `yarn simulate` if you change these.
+ * Agents come up slightly less often (9 in 29 instead of 1 in 3), which takes
+ * the return from 79.6% to 74.4% without touching the brief's payouts.
+ * Re-run `yarn simulate` if you change these.
  */
-export const REEL_WEIGHTS: ReelWeights = { agent: 1, token: 1, prompt: 1 }
+export const REEL_WEIGHTS: ReelWeights = { agent: 9, token: 10, prompt: 10 }
 
 export function toWeightedSymbols(weights: ReelWeights): Weighted<SymbolId>[] {
   return (Object.keys(weights) as SymbolId[]).map((value) => ({ value, weight: weights[value] }))

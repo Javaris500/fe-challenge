@@ -49,10 +49,10 @@ describe('gameReducer', () => {
   it('charges for every line and steps down to the lines the player can afford', () => {
     const miss = evaluateLines([MISS.reels, MISS.reels, MISS.reels], 3)
     const threeLines = run(started, { type: 'LINES_SET', lines: 3 })
-    expect(run(threeLines, ...spin(miss))).toMatchObject({ credits: 70, lines: 3 })
+    expect(run(threeLines, ...spin(miss))).toMatchObject({ credits: 65, lines: 3 })
 
-    const short = run(threeLines, ...spin(miss), ...spin(miss), ...spin(miss))
-    expect(short).toMatchObject({ phase: 'idle', credits: 10, lines: 1, linesReducedFrom: 3 })
+    const short = run(threeLines, ...spin(miss), ...spin(miss))
+    expect(short).toMatchObject({ phase: 'idle', credits: 30, lines: 1, linesReducedFrom: 3 })
     expect(canSpin(short)).toBe(true)
   })
 

@@ -1,4 +1,4 @@
-import { SPIN_COST, type RunLogEntry, type SpinResult } from '@shared/game'
+import { LINE_PRICES, type RunLogEntry, type SpinResult } from '@shared/game'
 import { PAYTABLE, isJackpot } from './engine'
 
 const MINUS = '\u2212'
@@ -66,5 +66,5 @@ export function describeLogEntry(entry: RunLogEntry): string {
   if (entry.outcome === 'win') return name
   if (entry.outcome === 'breakEven') return 'Break even'
   // A line paid but less than the bet; the row's net shows the loss
-  return entry.linesWon > 0 ? `Paid ${entry.net + entry.lines * SPIN_COST}` : 'No match'
+  return entry.linesWon > 0 ? `Paid ${entry.net + LINE_PRICES[entry.lines]}` : 'No match'
 }

@@ -1,5 +1,12 @@
 import type { ReactElement } from 'react'
-import { LINE_OPTIONS, SPIN_COST, SYMBOLS, type SpinResult, type SymbolId } from '@shared/game'
+import {
+  LINE_OPTIONS,
+  LINE_PRICES,
+  SPIN_COST,
+  SYMBOLS,
+  type SpinResult,
+  type SymbolId
+} from '@shared/game'
 import { cx, formatChance, formatPercent } from '../../../../shared/lib/format'
 import { Drawer } from '../../../../shared/ui'
 import {
@@ -89,8 +96,9 @@ export function PaytableDrawer({ open, lastResult, onClose }: PaytableDrawerProp
 
       <h3 className={styles.subhead}>Lines</h3>
       <p className={styles.note}>
-        Play 1, 3 or 5 lines at {SPIN_COST} coins each. 1 is the middle row, 3 adds the top and
-        bottom rows, and 5 adds both diagonals. Each line pays on its own.
+        Play 1, 3 or 5 lines. 1 is the middle row, 3 adds the top and bottom rows, and 5 adds both
+        diagonals. Each line pays on its own, but 3 lines cost {LINE_PRICES[3]} and 5 cost{' '}
+        {LINE_PRICES[5]}, so extra lines return less.
       </p>
       {open && (
         <table className={styles.lines}>
@@ -98,6 +106,7 @@ export function PaytableDrawer({ open, lastResult, onClose }: PaytableDrawerProp
             <tr>
               <th scope="col">Lines</th>
               <th scope="col">Cost</th>
+              <th scope="col">Returns</th>
               <th scope="col">Pays something</th>
               <th scope="col">Comes out ahead</th>
             </tr>
@@ -106,7 +115,8 @@ export function PaytableDrawer({ open, lastResult, onClose }: PaytableDrawerProp
             {lineOdds().map((odds, i) => (
               <tr key={LINE_OPTIONS[i]}>
                 <th scope="row">{LINE_OPTIONS[i]}</th>
-                <td>{LINE_OPTIONS[i] * SPIN_COST}</td>
+                <td>{LINE_PRICES[LINE_OPTIONS[i]]}</td>
+                <td>{formatPercent(odds.returnToPlayer)}</td>
                 <td>{formatPercent(odds.hitRate)}</td>
                 <td>{formatPercent(odds.winRate)}</td>
               </tr>

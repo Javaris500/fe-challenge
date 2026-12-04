@@ -58,16 +58,17 @@ describe('evaluateSpin', () => {
 })
 
 describe('odds', () => {
-  it('returns 215/27 credits per 10-credit spin (79.6%) and pays on 9 of 27 spins', () => {
+  // Agents weigh 9 and the others 10, so each result's weight is out of 29^3
+  it('returns 181,500/24,389 credits per 10-credit spin (74.4%) and pays on 31% of spins', () => {
     const odds = calculateOdds()
-    expect(odds.expectedPayout).toBeCloseTo(215 / 27, 10)
-    expect(odds.hitRate).toBeCloseTo(9 / 27, 10)
+    expect(odds.expectedPayout).toBeCloseTo(181_500 / 29 ** 3, 10)
+    expect(odds.hitRate).toBeCloseTo(7_589 / 29 ** 3, 10)
   })
 
   it('gives each row its exact chance', () => {
     const chances = calculateRuleChances()
-    expect(chances['three-agent']).toBeCloseTo(1 / 27, 10)
-    expect(chances['two-agent-one-token']).toBeCloseTo(3 / 27, 10)
+    expect(chances['three-agent']).toBeCloseTo(9 ** 3 / 29 ** 3, 10)
+    expect(chances['two-agent-one-token']).toBeCloseTo((3 * 9 * 9 * 10) / 29 ** 3, 10)
   })
 
   it('maps the random source onto the reels', () => {
@@ -85,18 +86,19 @@ describe('lines', () => {
     ['agent', 'prompt', 'agent']
   ]
 
-  it('plays the first 1, 3 or 5 lines, each at the spin cost, and adds up what they pay', () => {
+  it('plays the first 1, 3 or 5 lines at their price, and adds up what they pay', () => {
     expect(evaluateLines(grid, 1)).toMatchObject({ bet: 10, payout: 15 })
-    expect(evaluateLines(grid, 3)).toMatchObject({ bet: 30, payout: 60, ruleId: 'three-token' })
+    expect(evaluateLines(grid, 3)).toMatchObject({ bet: 35, payout: 60, ruleId: 'three-token' })
     const five = evaluateLines(grid, 5)
-    expect(five).toMatchObject({ bet: 50, payout: 100, net: 50, outcome: 'win' })
+    expect(five).toMatchObject({ bet: 60, payout: 100, net: 40, outcome: 'win' })
     expect(five.lineWins).toHaveLength(5)
     expect(isJackpot(five)).toBe(false)
   })
 
-  it('keeps the same return per line at any line count', () => {
-    expect(calculateLineOdds(1).hitRate).toBeCloseTo(9 / 27, 10)
-    expect(calculateLineOdds(3).returnToPlayer).toBeCloseTo(215 / 270, 10)
-    expect(calculateLineOdds(5).returnToPlayer).toBeCloseTo(215 / 270, 10)
+  it('returns less as lines go up, because extra lines cost more', () => {
+    const perLine = 181_500 / 29 ** 3
+    expect(calculateLineOdds(1).returnToPlayer).toBeCloseTo(perLine / 10, 10)
+    expect(calculateLineOdds(3).returnToPlayer).toBeCloseTo((3 * perLine) / 35, 10)
+    expect(calculateLineOdds(5).returnToPlayer).toBeCloseTo((5 * perLine) / 60, 10)
   })
 })

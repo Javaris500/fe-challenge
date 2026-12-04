@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { ReactElement } from 'react'
-import { LINE_OPTIONS, SPIN_COST, type LineCount } from '@shared/game'
+import { LINE_OPTIONS, LINE_PRICES, type LineCount } from '@shared/game'
 import { cx } from '../../../../shared/lib/format'
 import { Button, Popover } from '../../../../shared/ui'
 import styles from './LinesControl.module.css'
@@ -59,12 +59,12 @@ export function LinesControl({
               role="radio"
               aria-checked={lines === n}
               className={cx(styles.option, lines === n && styles.optionOn)}
-              disabled={n * SPIN_COST > credits}
+              disabled={LINE_PRICES[n] > credits}
               onClick={() => pick(n)}
               data-autofocus={lines === n ? true : undefined}
             >
               <span className={styles.count}>{n}</span>
-              <span className={styles.cost}>{n * SPIN_COST} coins</span>
+              <span className={styles.cost}>{LINE_PRICES[n]} coins</span>
             </button>
           ))}
         </div>
@@ -76,8 +76,8 @@ export function LinesControl({
           ))}
         </ul>
         <p className={styles.note}>
-          Each line costs {SPIN_COST} coins and pays on its own, so more lines means a bigger bet
-          and more ways to win. Over time they all return the same.
+          Each line pays on its own, so more lines means more ways to win. Extra lines cost a bit
+          more than 10 coins each, so over time they return less.
         </p>
       </Popover>
     </div>

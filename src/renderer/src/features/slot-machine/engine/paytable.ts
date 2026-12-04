@@ -10,8 +10,8 @@ export interface PaytableRule {
 
 /**
  * The brief's combinations plus two of ours (3 Prompts, 2 Agents + 1 Prompt).
- * Returns 215/27 ≈ 79.6% and pays on a third of spins, so a game from 100
- * lasts about 34 spins (`yarn simulate`). Every rule pays more than the bet,
+ * With the reel weights it returns 74.4% and pays on 31% of spins, so a game
+ * from 100 lasts about 29 spins (`yarn simulate`). Every rule pays more than the bet,
  * so nothing that looks like a win is secretly break-even.
  */
 export const PAYTABLE: readonly PaytableRule[] = [

@@ -1,4 +1,11 @@
-import { SPIN_COST, type Grid, type LineCount, type Reels, type SymbolId } from '@shared/game'
+import {
+  LINE_PRICES,
+  SPIN_COST,
+  type Grid,
+  type LineCount,
+  type Reels,
+  type SymbolId
+} from '@shared/game'
 import { calculatePayout, findRule, scoreLines } from './payout'
 import { PAYTABLE, type PaytableRule } from './paytable'
 import { REEL_WEIGHTS, type ReelWeights } from './reels'
@@ -63,8 +70,8 @@ export function calculateRuleChances(
 
 /**
  * Exact odds for a spin of 1, 3 or 5 lines, over every possible grid (3^9 of
- * them). Return per line is the same at any line count; what changes is how
- * often a spin pays something.
+ * them). Each line pays the same on average, but extra lines cost more, so
+ * the return drops as lines go up.
  */
 export function calculateLineOdds(
   lines: LineCount,
@@ -74,7 +81,7 @@ export function calculateLineOdds(
   const symbols = Object.keys(weights) as SymbolId[]
   const total = symbols.reduce((sum, s) => sum + weights[s], 0)
   const k = symbols.length
-  const bet = lines * SPIN_COST
+  const bet = LINE_PRICES[lines]
   const cells = 9
   let expectedPayout = 0
   let hitRate = 0

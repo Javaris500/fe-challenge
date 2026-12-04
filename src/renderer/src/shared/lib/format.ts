@@ -19,16 +19,11 @@ export function formatPercent(ratio: number): string {
   return `${Math.round(ratio * 100)}%`
 }
 
-/**
- * A probability as "1 in 27" or "2 in 3", using the smallest denominator up to
- * `maxDenominator` that fits exactly. Falls back to a percentage.
- */
-export function formatChance(probability: number, maxDenominator = 27): string {
-  for (let d = 1; d <= maxDenominator; d++) {
-    const n = Math.round(probability * d)
-    if (n > 0 && Math.abs(probability - n / d) < 1e-9) return `${n} in ${d}`
-  }
-  return formatPercent(probability)
+/** A probability, rounded, as "1 in 33" or, above one half, "7 in 10" */
+export function formatChance(probability: number): string {
+  if (probability <= 0) return 'never'
+  if (probability <= 0.5) return `1 in ${Math.round(1 / probability)}`
+  return `${Math.round(probability * 10)} in 10`
 }
 
 export function cx(...parts: Array<string | false | null | undefined>): string {

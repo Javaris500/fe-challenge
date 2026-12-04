@@ -8,7 +8,7 @@
  * The return % is exact (calculateOdds). Game length depends on the order of
  * wins and losses, so that part has to be simulated.
  */
-import { LINE_OPTIONS, SPIN_COST, STARTING_CREDITS } from '@shared/game'
+import { LINE_OPTIONS, LINE_PRICES, STARTING_CREDITS } from '@shared/game'
 import {
   calculateLineOdds,
   calculateOdds,
@@ -59,11 +59,11 @@ const mean = lengths.reduce((s, n) => s + n, 0) / games
 
 console.log(`Agent Forge paytable — ${games.toLocaleString()} games, seed ${seed}`)
 console.log(
-  `Start ${STARTING_CREDITS} credits, ${lines} line(s) at ${SPIN_COST} each, fewer once coins run short\n`
+  `Start ${STARTING_CREDITS} credits, ${lines} line(s) for ${LINE_PRICES[lines]}, fewer once coins run short\n`
 )
 console.log(`Exact odds (all ${lines === 1 ? 27 : 3 ** 9} results)`)
 console.log(
-  `  Return to player   ${pct(odds.returnToPlayer)}  (${odds.expectedPayout.toFixed(3)} credits per ${lines * SPIN_COST}-credit spin)`
+  `  Return to player   ${pct(odds.returnToPlayer)}  (${odds.expectedPayout.toFixed(3)} credits per ${LINE_PRICES[lines]}-credit spin)`
 )
 console.log(`  Pays something     ${pct(odds.hitRate)} of spins`)
 console.log(`  Comes out ahead    ${pct(odds.winRate)} of spins\n`)

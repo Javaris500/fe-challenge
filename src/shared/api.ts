@@ -50,7 +50,7 @@ export interface EndedGame {
 
 export interface SavedSpin {
   reels: Reels
-  /** SPIN_COST per line played */
+  /** LINE_PRICES for the lines played */
   bet: number
   payout: number
   /** Null for spins saved before lines existed */

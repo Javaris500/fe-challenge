@@ -1,4 +1,4 @@
-import { LINE_OPTIONS, SPIN_COST, type Grid, type Reels, type SymbolId } from '@shared/game'
+import { LINE_OPTIONS, LINE_PRICES, type Grid, type Reels, type SymbolId } from '@shared/game'
 
 /**
  * TypeScript types don't survive the IPC boundary, so main checks every
@@ -37,9 +37,9 @@ export function credits(value: unknown, label: string): number {
   return value as number
 }
 
-const BETS = LINE_OPTIONS.map((lines) => lines * SPIN_COST)
+const BETS = LINE_OPTIONS.map((lines) => LINE_PRICES[lines])
 
-/** The spin cost times 1, 3 or 5 lines */
+/** The price of 1, 3 or 5 lines */
 export function bet(value: unknown): number {
   if (!BETS.includes(value as number)) fail('Bet', `must be one of ${BETS.join(', ')}`, value)
   return value as number

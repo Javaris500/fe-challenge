@@ -1,5 +1,6 @@
 import {
   LINE_OPTIONS,
+  LINE_PRICES,
   SPIN_COST,
   STARTING_CREDITS,
   type Grid,
@@ -60,7 +61,7 @@ export function fillGrid(reels: Reels): Grid {
 
 /** The most lines, up to `wanted`, that these coins can pay for. Never below 1. */
 export function affordableLines(credits: number, wanted: LineCount): LineCount {
-  const fits = LINE_OPTIONS.filter((n) => n <= wanted && n * SPIN_COST <= credits)
+  const fits = LINE_OPTIONS.filter((n) => n <= wanted && LINE_PRICES[n] <= credits)
   return fits[fits.length - 1] ?? 1
 }
 
@@ -176,7 +177,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     case 'LINES_SET':
       if (
         state.phase === 'spinning' ||
-        action.lines * SPIN_COST > Math.max(state.credits, SPIN_COST)
+        LINE_PRICES[action.lines] > Math.max(state.credits, SPIN_COST)
       ) {
         return state
       }
@@ -187,12 +188,12 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 // Selectors: computed from state, not stored
 
 export function canSpin(state: GameState): boolean {
-  return state.phase === 'idle' && state.credits >= state.lines * SPIN_COST
+  return state.phase === 'idle' && state.credits >= LINE_PRICES[state.lines]
 }
 
 /** What the next spin costs */
 export function spinCost(state: GameState): number {
-  return state.lines * SPIN_COST
+  return LINE_PRICES[state.lines]
 }
 
 export function sessionNet(state: GameState): number {

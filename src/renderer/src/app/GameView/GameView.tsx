@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactElement } from 'react'
-import { SPIN_COST } from '@shared/game'
+import { LINE_PRICES } from '@shared/game'
 import { AutoSpinControl, describeAutoStop, type AutoSpin } from '../../features/auto-spin'
 import { PlayerGate, type PlayerGateController, type PlayersData } from '../../features/player'
 import {
@@ -100,7 +100,7 @@ export function GameView({
   const autoActive = auto.status === 'running' || auto.status === 'stopping'
   const locked = state.phase === 'spinning' || autoActive
   const won = state.lastResult?.outcome === 'win'
-  const bet = state.lines * SPIN_COST
+  const bet = LINE_PRICES[state.lines]
   const linesNote = state.linesReducedFrom
     ? `Down to ${state.lines} ${state.lines === 1 ? 'line' : 'lines'} to fit your coins.`
     : null

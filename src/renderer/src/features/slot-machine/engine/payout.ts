@@ -1,5 +1,6 @@
 import {
   LINE_OPTIONS,
+  LINE_PRICES,
   SPIN_COST,
   type Grid,
   type LineCount,
@@ -106,7 +107,7 @@ export function evaluateSpin(
   return score(reels, null, 1, bet, calculatePayout(reels, paytable), lineWins)
 }
 
-/** Score a full grid across 1, 3 or 5 lines. Each line costs SPIN_COST. */
+/** Score a full grid across 1, 3 or 5 lines, at that line count's price */
 export function evaluateLines(
   grid: Grid,
   lines: LineCount = 1,
@@ -114,12 +115,12 @@ export function evaluateLines(
 ): SpinResult {
   const lineWins = scoreLines(grid, lines, paytable)
   const payout = lineWins.reduce((sum, w) => sum + w.payout, 0)
-  return score(grid[1], grid, lines, lines * SPIN_COST, payout, lineWins)
+  return score(grid[1], grid, lines, LINE_PRICES[lines], payout, lineWins)
 }
 
 /** The line count a bet pays for; anything unexpected counts as 1 line */
 export function linesForBet(bet: number): LineCount {
-  return LINE_OPTIONS.find((n) => n * SPIN_COST === bet) ?? 1
+  return LINE_OPTIONS.find((n) => LINE_PRICES[n] === bet) ?? 1
 }
 
 /**

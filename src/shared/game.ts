@@ -10,9 +10,12 @@ export type Reels = [SymbolId, SymbolId, SymbolId]
 /** Top, middle and bottom rows, each left to right. The middle row is the classic payline. */
 export type Grid = [Reels, Reels, Reels]
 
-/** Paylines a spin can play. 1 is the brief's single line; each line costs SPIN_COST. */
+/** Paylines a spin can play. 1 is the brief's single line. */
 export const LINE_OPTIONS = [1, 3, 5] as const
 export type LineCount = (typeof LINE_OPTIONS)[number]
+
+/** What a spin costs at each line count. Extra lines cost a bit more than 10 each. */
+export const LINE_PRICES: Record<LineCount, number> = { 1: 10, 3: 35, 5: 60 }
 
 export interface LineWin {
   lineId: string
@@ -46,7 +49,7 @@ export interface SpinResult {
   /** All three rows; null for spins saved before lines existed */
   grid: Grid | null
   lines: LineCount
-  /** SPIN_COST per line */
+  /** LINE_PRICES for the lines played */
   bet: number
   /** Everything the winning lines paid */
   payout: number
