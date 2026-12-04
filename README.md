@@ -1,34 +1,470 @@
-# webai-challenge
+<div align="center">
 
-An Electron application with React and TypeScript
+# Agent Forge
 
-## Recommended IDE Setup
+**A three-reel slot machine built on Electron, React, TypeScript and SQLite.**
 
-- [VSCode](https://code.visualstudio.com/) + [ESLint](https://marketplace.visualstudio.com/items?itemName=dbaeumer.vscode-eslint) + [Prettier](https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode)
+Spin for coins with Agents, Tokens and Prompts. Every spin is saved to a local database,
+and the leaderboard remembers your best run.
 
-## Project Setup
+![Electron](https://img.shields.io/badge/Electron-34-47848F?logo=electron&logoColor=white)
+![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-better--sqlite3-003B57?logo=sqlite&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-16%20passing-2EA44F)
 
-### Install
+<img src=".github/readme/game.png" alt="The game screen after a 3 Agents win: three green reels, a +50 coins banner, the run log and stats" width="900" />
+
+</div>
+
+---
+
+## Contents
+
+1. [Quick start](#quick-start)
+2. [How to play](#how-to-play)
+3. [Features](#features)
+4. [Screenshots](#screenshots)
+5. [Architecture](#architecture)
+6. [Game logic](#game-logic)
+7. [Data and persistence](#data-and-persistence)
+8. [Design decisions and trade-offs](#design-decisions-and-trade-offs)
+9. [Testing](#testing)
+10. [Fixes to the starter](#fixes-to-the-starter)
+11. [Known issues and limitations](#known-issues-and-limitations)
+12. [Reading the commit history](#reading-the-commit-history)
+
+---
+
+## Quick start
+
+### Prerequisites
+
+| Tool              | Version        | Notes                                                                                                                                                                                              |
+| ----------------- | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Node.js           | 20 or newer    | Developed on Node 24                                                                                                                                                                               |
+| Yarn              | 1.x            | The lockfile is Yarn's                                                                                                                                                                             |
+| C/C++ build tools | Only if needed | `better-sqlite3` is a native module. If no prebuilt binary matches your platform, it compiles: `build-essential` on Linux, Xcode Command Line Tools on macOS, Visual Studio Build Tools on Windows |
+
+### Install and run
 
 ```bash
-$ yarn
+yarn install   # also rebuilds better-sqlite3 for Electron (postinstall)
+yarn dev       # opens the game window with hot reload
 ```
 
-### Development
+The database is created on first launch in Electron's user-data folder:
 
-```bash
-$ yarn run dev
+| Platform | Location                                                       |
+| -------- | -------------------------------------------------------------- |
+| Windows  | `%APPDATA%\webai-challenge\slotmachine.db`                     |
+| macOS    | `~/Library/Application Support/webai-challenge/slotmachine.db` |
+| Linux    | `~/.config/webai-challenge/slotmachine.db`                     |
+
+A copy with real game data is included at [`database/slotmachine.db`](database/slotmachine.db).
+
+### Scripts
+
+| Command          | What it does                                                             |
+| ---------------- | ------------------------------------------------------------------------ |
+| `yarn dev`       | Run the app in development, with hot reload                              |
+| `yarn build`     | Typecheck, then build the main, preload and renderer bundles into `out/` |
+| `yarn start`     | Run the built app from `out/`                                            |
+| `yarn test`      | Run every test: renderer on Node, main process on Electron's Node        |
+| `yarn typecheck` | TypeScript strict check for the main and renderer projects               |
+| `yarn lint`      | ESLint                                                                   |
+| `yarn simulate`  | Play 20,000 seeded games and print the paytable's odds                   |
+| `yarn db:export` | Copy the live database into `database/slotmachine.db`                    |
+
+---
+
+## How to play
+
+1. **Enter a name**, or pick a saved player. Your scores are saved under that name.
+2. **Press Run.** Each spin costs **10 coins**, and you start with **100**.
+3. **Match symbols** to win coins. Order doesn't matter.
+4. When you can't afford a spin, it's **Game Over**. Press **Restart Game** to start again with 100 coins.
+
+### Paytable
+
+The three symbols carry the brief's colours, plus an icon and a label so colour is never the only signal.
+
+| Symbol     | Colour | Icon          |
+| ---------- | ------ | ------------- |
+| **Agent**  | Green  | Robot         |
+| **Token**  | Blue   | Gem           |
+| **Prompt** | Pink   | Speech bubble |
+
+| Combination                          | Brief's equivalent      |   Pays | Net |
+| ------------------------------------ | ----------------------- | -----: | --: |
+| 3 Agents                             | 3 Greens                | **50** | +40 |
+| 3 Tokens                             | 3 Blues                 | **30** | +20 |
+| 3 Prompts                            |                         | **30** | +20 |
+| 2 Agents + 1 Token                   | 2 Greens + 1 Blue       | **20** | +10 |
+| 2 Agents + 1 Prompt                  |                         | **15** |  +5 |
+| 2 Tokens + 1 Agent                   |                         | **10** |   0 |
+| Anything else, including one of each | 1 Green, 1 Blue, 1 Pink |  **0** | −10 |
+
+Every rule from the brief is implemented exactly. The three blank rows in the middle column are rules this game adds.
+
+---
+
+## Features
+
+### Core requirements
+
+| Requirement                         | How it's met                                                                                    | Where                                                                                                                                                            |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 3 reels, a random symbol each       | Independent weighted pick per reel, from `crypto.getRandomValues`                               | [`engine/reels.ts`](src/renderer/src/features/slot-machine/engine/reels.ts), [`engine/rng.ts`](src/renderer/src/features/slot-machine/engine/rng.ts)             |
+| Start with 100 coins, 10 per spin   | Fixed rules shared by main and renderer                                                         | [`shared/game.ts`](src/shared/game.ts)                                                                                                                           |
+| Can't spin under 10 coins           | `canSpin` gates the reducer and disables the button                                             | [`engine/reducer.ts`](src/renderer/src/features/slot-machine/engine/reducer.ts)                                                                                  |
+| Winning combinations                | Data-driven paytable, evaluated by symbol counts                                                | [`engine/paytable.ts`](src/renderer/src/features/slot-machine/engine/paytable.ts), [`engine/payout.ts`](src/renderer/src/features/slot-machine/engine/payout.ts) |
+| Feedback after every spin           | Banner with the result, coins won or lost, and the net                                          | [`ResultBanner`](src/renderer/src/features/slot-machine/components/ResultBanner/ResultBanner.tsx)                                                                |
+| Game Over with restart              | Summary panel with a **Restart Game** button                                                    | [`GameOverPanel`](src/renderer/src/features/slot-machine/components/GameOverPanel/GameOverPanel.tsx)                                                             |
+| Coin balance always visible         | Counter that counts up and down to the new value                                                | [`CoinCounter`](src/renderer/src/features/slot-machine/components/CoinCounter/CoinCounter.tsx)                                                                   |
+| Spin button disabled under 10 coins | Disabled in the Game Over state and while reels move                                            | [`SpinButton`](src/renderer/src/features/slot-machine/components/SpinButton/SpinButton.tsx)                                                                      |
+| Responsive                          | Two-column desktop layout; below 720px, a phone layout with the Run button pinned to the bottom | [`GameView`](src/renderer/src/app/GameView/GameView.tsx)                                                                                                         |
+| CSS styling                         | CSS Modules on top of a design-token file                                                       | [`tokens.css`](src/renderer/src/shared/styles/tokens.css)                                                                                                        |
+| State management                    | A pure reducer for the game, plus hooks for side effects                                        | [`useSlotGame`](src/renderer/src/features/slot-machine/hooks/useSlotGame.ts)                                                                                     |
+| Reusable components                 | `SlotReel`, `SpinButton`, `CoinCounter` and more, grouped by feature                            | [`features/`](src/renderer/src/features)                                                                                                                         |
+| Deduct before, pay after            | The cost is taken when the spin starts; the payout lands when the last reel stops               | [`engine/reducer.ts`](src/renderer/src/features/slot-machine/engine/reducer.ts)                                                                                  |
+| Restart Game button                 | On the Game Over panel, and in the footer at any time (press it twice to confirm)               | [`AppShell`](src/renderer/src/app/AppShell/AppShell.tsx)                                                                                                         |
+
+### Bonus features
+
+| Feature        | Details                                                                                                                                                                                                                                         |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Auto-spin**  | Choose 5, 10 or 25 spins and an optional stop-loss before it starts. It stops on any win of 30 or more, on Game Over, or when you can't afford the next spin, and you can stop it at any time. It finishes the spin in progress before stopping |
+| **Animations** | Reels stop left to right, winning tiles light up, and the matching paytable row highlights. All motion turns off under the OS **reduced motion** setting                                                                                        |
+| **Sound**      | Tones generated with the Web Audio API, so there are no audio files. A click per reel, a chime on wins and an extra note for 3 Agents. Losses are silent. Toggle it in the top bar                                                              |
+
+### Beyond the brief
+
+- **Players and a leaderboard**: a player gate, the top 10 by best balance, and all-time stats for each player.
+- **Run log**: every spin in the session, newest first, with its symbols and net result.
+- **Crash recovery**: if the app closes mid-game without quitting cleanly, you're offered your unfinished game on the next launch. It's rebuilt from the saved spins.
+- **Saves that never block play**: spins are saved in the background, in order, with retries. If saving fails you can keep playing, and a **Retry** link appears.
+- **Accessibility**: real buttons and keyboard support, focus trapped in dialogs, results announced to screen readers, and the reduced-motion setting respected.
+
+---
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src=".github/readme/auto-spin.png" alt="Auto-spin setup: choose 5, 10 or 25 runs and an optional stop-loss" /></td>
+    <td width="50%"><img src=".github/readme/game-over.png" alt="Game Over panel with the session summary, top 3 players and Restart Game" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>Auto-spin</b>: pick the count and an optional stop-loss up front</sub></td>
+    <td align="center"><sub><b>Game Over</b>: session summary, top scores, Restart Game</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src=".github/readme/leaderboard.png" alt="Leaderboard: the top 10 players by best balance, with the current player highlighted" /></td>
+    <td width="50%"><img src=".github/readme/mobile.png" alt="Phone layout: the game screen, the paytable sheet and Game Over" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>Leaderboard</b>: top 10 by best balance, your row highlighted</sub></td>
+    <td align="center"><sub><b>Phone</b>: the game, the paytable and Game Over at 375px</sub></td>
+  </tr>
+</table>
+
+> **Every UI state at once.** While `yarn dev` runs, open DevTools (F12) and run `location.hash = '#preview'; location.reload()`.
+> A development-only state preview renders all 29 states from fixture data: loading, empty, error, spinning, every result, auto-spin and Game Over.
+> It isn't reachable in a production build.
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Renderer["Renderer (React)"]
+    UI["Components<br/>features/*/components"] --> Hooks["Hooks<br/>useSlotGame, useAutoSpin"]
+    Hooks --> Engine["Engine (pure TS)<br/>reducer, paytable, RNG"]
+    Hooks --> Queue["Save queue<br/>ordered, retried"]
+  end
+  Queue -- "window.api (typed)" --> Preload["Preload<br/>contextBridge"]
+  Preload -- "IPC invoke" --> IPC["IPC handlers<br/>validate every argument"]
+  subgraph Main["Main process (Node)"]
+    IPC --> Repos["Repositories<br/>all SQL lives here"]
+    Repos --> DB[("SQLite<br/>better-sqlite3")]
+  end
 ```
 
-### Build
+**The renderer owns the game.** The reels, coins and rules run in a pure TypeScript engine with no React and no I/O, so they're simple to test.
+**The main process owns the data.** SQLite runs there, behind repository functions that hold every SQL statement.
+**One typed contract joins them.** [`src/shared/api.ts`](src/shared/api.ts) defines the API, its channel names and its types once, for main, preload and renderer alike, so a mismatch fails the typecheck.
+
+### Project structure
+
+The renderer is organized by **feature**, not by file type. Everything about auto-spin lives in `features/auto-spin`, and so on.
+
+```text
+src/
+├── shared/                    # Imported by main, preload and renderer (@shared)
+│   ├── api.ts                 # The IPC contract: channels and types
+│   └── game.ts                # Rules (100 coins, 10 per spin), symbols, domain types
+├── main/                      # Electron main process
+│   ├── index.ts               # App lifecycle: open the DB, register IPC, close on quit
+│   ├── window.ts
+│   ├── ipc/
+│   │   ├── handlers.ts        # Thin handlers: validate, then call a repository
+│   │   └── validate.ts        # Every IPC argument is checked here
+│   └── db/
+│       ├── connection.ts      # WAL mode, foreign keys, migrations
+│       ├── schema.ts          # Versioned migrations (PRAGMA user_version)
+│       ├── reelsCodec.ts
+│       └── repositories/      # players, games, spins (+ tests)
+├── preload/                   # Exposes the typed window.api
+└── renderer/src/
+    ├── app/                   # App, AppShell (top bar and footer), GameView (layout)
+    ├── features/
+    │   ├── slot-machine/
+    │   │   ├── engine/        # Pure game logic: paytable, payout, RNG, reducer (+ tests)
+    │   │   ├── hooks/         # useSlotGame, useSpinSound
+    │   │   └── components/    # SlotReel, ReelSet, SpinButton, CoinCounter, ResultBanner, …
+    │   ├── auto-spin/         # Stop rules, hook and control
+    │   ├── session/           # Background save queue
+    │   ├── stats/             # Run log, stats panel, leaderboard
+    │   └── player/            # Player gate
+    ├── shared/                # Design tokens, UI primitives (Button, Dialog, Drawer, Popover), helpers
+    └── dev/                   # The #preview state preview and its fixtures
+scripts/
+├── simulate-paytable.ts       # yarn simulate
+└── export-db.mjs              # yarn db:export
+```
+
+---
+
+## Game logic
+
+### A spin, start to finish
+
+```mermaid
+stateDiagram-v2
+  direction LR
+  [*] --> setup
+  setup --> idle: SESSION_STARTED / SESSION_RESUMED
+  idle --> spinning: SPIN_STARTED (cost taken, result decided)
+  spinning --> idle: SPIN_SETTLED (payout added)
+  spinning --> gameOver: SPIN_SETTLED and coins < 10
+  gameOver --> idle: RESTARTED (back to 100)
+  idle --> idle: RESTARTED
+```
+
+1. **The result is decided when the spin starts.** `SPIN_STARTED` draws the three symbols, works out the payout, and takes the 10-coin cost straight away. That's the brief's "deduct before each spin".
+2. **The reels only reveal it.** The animation can't change the outcome, and a second spin is ignored while one is in progress.
+3. **The payout lands when the last reel stops.** `SPIN_SETTLED` adds the winnings, records the spin in the run log, and moves to `gameOver` if fewer than 10 coins remain.
+
+The reducer is pure, so the whole game can be replayed from a list of results. Crash recovery works exactly that way.
+
+### Randomness and odds
+
+Each reel picks a symbol independently with equal weights, using `crypto.getRandomValues`. Tests and the simulation use a seeded generator (mulberry32) instead, so their results repeat exactly.
+
+There are only 27 possible results, so the odds are exact rather than estimated:
+
+| Measure                                            | Value                                                |
+| -------------------------------------------------- | ---------------------------------------------------- |
+| Return to player                                   | **90.7%**, or 245 coins back for every 270 spent     |
+| Spins that pay something                           | **44.4%** (12 of 27)                                 |
+| Spins that come out ahead                          | **33.3%** (9 of 27)                                  |
+| Median game length (`yarn simulate`, 20,000 games) | **56 spins**, with the middle 80% between 19 and 236 |
+| Median best balance in a game                      | **135 coins**                                        |
+
+A win is judged on the **net**, not the payout. So 2 Tokens + 1 Agent (pays 10 on a 10-coin spin) is shown as **Break even**, not as a win. No rule pays between 0 and 10, because a payout of 5 would be a loss that looks like a win.
+
+---
+
+## Data and persistence
+
+### Schema
+
+The starter's three tables are kept as they were. Migration 2 adds a unique index on player names and two lookup indexes.
+
+```mermaid
+erDiagram
+  players ||--o{ games : plays
+  games ||--o{ spins : contains
+  players {
+    int player_id PK
+    text name UK
+    timestamp created_at
+    int highest_balance
+    int total_spins
+  }
+  games {
+    int game_id PK
+    int player_id FK
+    timestamp start_time
+    timestamp end_time
+    int starting_balance
+    int ending_balance
+  }
+  spins {
+    int spin_id PK
+    int game_id FK
+    timestamp timestamp
+    text symbols
+    int bet_amount
+    int win_amount
+  }
+```
+
+### How a game is stored
+
+| Moment                        | What's written                                                                                             |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| **Start or restart**          | A new `games` row. Any game the player left open is closed first, so each player has at most one open game |
+| **Every spin**                | A `spins` row, plus the player's `total_spins` and `highest_balance`, all in **one transaction**           |
+| **Game Over or Restart Game** | `end_time` and `ending_balance`, worked out from the saved spins rather than trusted from the renderer     |
+| **Quitting the app**          | Every open game is closed                                                                                  |
+| **Next launch after a crash** | The player's unfinished game is offered as **Resume session**                                              |
+
+**The `spins` table is the source of truth.** A game's balance is always `starting_balance + SUM(win − bet)`, so the stored totals can't drift from the spin history.
+
+### The included database
+
+[`database/slotmachine.db`](database/slotmachine.db) is a copy of real play. Open it with any SQLite viewer, or regenerate it from your own games:
 
 ```bash
-# For windows
-$ yarn  build:win
+yarn db:export   # safe while the app is running: uses SQLite's online backup
+```
 
-# For macOS
-$ yarn  build:mac
+---
 
-# For Linux
-$ yarn build:linux
+## Design decisions and trade-offs
+
+<details open>
+<summary><b>A pure engine with <code>useReducer</code>, and no state library</b></summary>
+
+The game is a small state machine: setup, idle, spinning, Game Over. A pure reducer models it exactly, can be tested without React, and makes replay-based resume possible. Redux or Zustand would add a dependency without solving a problem this app has.
+
+</details>
+
+<details open>
+<summary><b>A data-driven paytable, matched by symbol counts</b></summary>
+
+Each rule is data, such as `{ agent: 2, token: 1 }`, and the evaluator compares symbol counts. "Any order counts" therefore needs no extra code, and changing a payout means editing one row. The test checks all 27 possible results against a paytable written out by hand.
+
+</details>
+
+<details open>
+<summary><b>Equal reel weights and a 90.7% return</b></summary>
+
+Equal weights give 27 equally likely results, so the odds can be calculated exactly and a reviewer can check them by hand. The payouts were tuned so a game lasts about 56 spins: long enough to enjoy, short enough to reach Game Over. The trade-off is that weighting the reels would allow rarer jackpots, but at the cost of odds that are harder to reason about.
+
+</details>
+
+<details>
+<summary><b>The main process re-checks everything</b></summary>
+
+The renderer is treated as untrusted. Every IPC argument is validated: name length, positive integer ids, the bet must equal the spin cost, and reels must be three known symbols. The ending balance is calculated from the saved spins, never accepted from the renderer.
+
+</details>
+
+<details>
+<summary><b>Saving in the background, never blocking the game</b></summary>
+
+Writes go through an ordered queue that retries after 500 ms, 2 s and 5 s. The player never waits on the disk. If saving keeps failing, the footer says so and offers **Retry**, and play continues, because losing the score is better than freezing the game. The trade-off is that a crash during a save outage can lose those unsaved spins.
+
+</details>
+
+<details>
+<summary><b>Auto-spin is chosen up front</b></summary>
+
+You choose the number of spins and an optional stop-loss before starting, and auto-spin never extends itself after a win streak. It stops on any win of 30 or more so a big result isn't missed. It's the more responsible pattern for a game of chance, and every stop rule can be tested.
+
+</details>
+
+<details>
+<summary><b>SVG icons instead of emoji</b></summary>
+
+Emoji depend on the operating system's font. On Linux without a colour emoji font, every symbol rendered as an empty box. Inline SVG looks the same everywhere and needs no font or network.
+
+</details>
+
+<details>
+<summary><b>CSS Modules and design tokens, not SCSS or Tailwind</b></summary>
+
+Every colour, size, radius, duration and z-index is a CSS custom property in `tokens.css`. Components only refer to tokens, so styles stay consistent and can be themed in one place. Modern CSS already covers what SCSS would add here: custom properties for variables, `clamp()` for fluid sizes and `dvh` for mobile viewports.
+
+</details>
+
+<details>
+<summary><b>A theme on top of the brief's colours</b></summary>
+
+Agents, Tokens and Prompts, along with a **Run** button, give the game a theme that suits an AI company. The brief's requirements still map one to one: Agent is green, Token is blue, Prompt is pink, and Run is the spin button (the component is still `SpinButton`).
+
+</details>
+
+<details>
+<summary><b>What was left out on purpose</b></summary>
+
+- **More reels or lines** (optional bonus): a fourth reel would mean 81 results and a new paytable, with less clarity for the reviewer.
+- **Component and end-to-end tests**: the suite covers the logic most likely to break, the payouts, the state machine and the database, and stays small. Every UI state can be reviewed by eye through `#preview` instead.
+- **Packaging**: the starter's `build:win`, `build:mac` and `build:linux` scripts are unchanged and weren't tested. Run the game with `yarn dev`, or `yarn build && yarn start`.
+</details>
+
+---
+
+## Testing
+
+```bash
+yarn test
+```
+
+| Suite                                  | Runs on                           | Tests | Covers                                                                                                                             |
+| -------------------------------------- | --------------------------------- | ----: | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `engine/payout.test.ts`                | Node                              |     5 | All 27 results against the paytable, the brief's examples, win / break-even / loss by net, exact odds, mapping randomness to reels |
+| `engine/reducer.test.ts`               | Node                              |     5 | Cost before and payout after, no double spin, Game Over below 10 coins, restart, resume equal to replay                            |
+| `db/repositories/repositories.test.ts` | Electron's Node, in-memory SQLite |     6 | Unique players, spin transactions and stats, rollback, one open game, crash cleanup, close on quit                                 |
+
+The database tests run on **Electron's Node** (`ELECTRON_RUN_AS_NODE=1`). `better-sqlite3` is compiled for Electron, so this tests exactly the binary the app uses.
+
+---
+
+## Fixes to the starter
+
+The brief says the starter "may have some minor issues". These were found and fixed before the game was built, each in its own commit:
+
+| Problem                                                           | Effect                                                                            | Fix                                                                               |
+| ----------------------------------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `window.api` typed as `unknown`                                   | `yarn typecheck` failed                                                           | One typed IPC contract in `src/shared/api.ts`, used by main, preload and renderer |
+| `DatabaseTest` read `game_id` and passed the wrong argument types | The test component's IPC calls failed                                             | Corrected, then removed with the rest of the sample UI                            |
+| A spin and its player-stats update were separate writes           | A failure between them left the stats wrong                                       | One transaction                                                                   |
+| The database only closed on `window-all-closed`                   | On macOS the app stays open after its windows close, so the database never closed | Closed on `will-quit` on every platform                                           |
+| Player names weren't unique                                       | Two players with one name could be created, splitting their scores                | A unique index, and an insert that returns the existing player                    |
+| 10 lint errors                                                    | `yarn lint` failed                                                                | Fixed                                                                             |
+
+---
+
+## Known issues and limitations
+
+| Issue                                                                                                                                                                                        | Workaround                                                                           |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| **No sound on WSL.** Electron needs the PulseAudio client library to reach WSLg's audio bridge                                                                                               | `sudo apt install libpulse0`, then restart the app. Windows and macOS need nothing   |
+| **`better-sqlite3` version error after `yarn add` or `yarn remove`.** Yarn rebuilds native modules for your system Node, not for Electron, and the app then fails with `NODE_MODULE_VERSION` | Run `yarn postinstall` to rebuild it for Electron                                    |
+| **Unsaved spins can be lost** if the app crashes while saving is failing                                                                                                                     | The footer warns you as soon as saving fails                                         |
+| **Long names are shortened** in narrow layouts, such as the leaderboard on a phone                                                                                                           | Names are capped at 24 characters; the desktop leaderboard has room for most of them |
+| **Packaged builds weren't tested**                                                                                                                                                           | Use `yarn dev`, or `yarn build && yarn start`                                        |
+
+---
+
+## Reading the commit history
+
+The history tells the story in order. Each commit is one logical change and passes the typecheck on its own.
+
+| Phase                | Commits                                                      | What happens                                                     |
+| -------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------- |
+| **1. Starter**       | `Initial commit`                                             | The project as provided                                          |
+| **2. Starter fixes** | `fix(renderer)` … `fix(db): enforce unique player names`     | The problems listed above                                        |
+| **3. Engine**        | `chore(config)` … `feat(scripts): add a paytable simulation` | Rules, paytable, randomness, odds, reducer                       |
+| **4. Data layer**    | `refactor(main)` … `feat(main): end any game in progress`    | Module split, migrations, game lifecycle, validation, save queue |
+| **5. Interface**     | `feat(ui)` … `feat(app): compose the game screen`            | Design tokens, components, layout                                |
+| **6. Polish**        | `fix(ui)`                                                    | Cross-platform icons, copy, mobile viewport                      |
+
+```bash
+git log --oneline --reverse
 ```
