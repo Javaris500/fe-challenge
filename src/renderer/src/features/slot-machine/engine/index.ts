@@ -3,7 +3,14 @@
  * database code, so all of it runs and is tested on its own.
  */
 export { PAYTABLE, NO_RULE_ID, type PaytableRule } from './paytable'
-export { calculatePayout, countSymbols, evaluateSpin, findRule, outcomeFor } from './payout'
+export {
+  calculatePayout,
+  countSymbols,
+  evaluateSpin,
+  findRule,
+  outcomeFor,
+  restoreSpin
+} from './payout'
 export { cryptoRandom, createSeededRandom, pickWeighted, type RandomFn, type Weighted } from './rng'
 export { REEL_WEIGHTS, spinReels, type ReelWeights } from './reels'
 export { calculateOdds, type PaytableOdds } from './odds'

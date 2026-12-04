@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Reels, SymbolId } from '@shared/game'
-import { calculatePayout, evaluateSpin, outcomeFor } from './payout'
+import { calculatePayout, evaluateSpin, outcomeFor, restoreSpin } from './payout'
 import { PAYTABLE } from './paytable'
 
 const SYMBOL_IDS: SymbolId[] = ['agent', 'token', 'prompt']
@@ -89,5 +89,21 @@ describe('outcomeFor', () => {
     expect(outcomeFor(5)).toBe('win')
     expect(outcomeFor(0)).toBe('breakEven')
     expect(outcomeFor(-10)).toBe('loss')
+  })
+})
+
+describe('restoreSpin', () => {
+  it('matches evaluateSpin for a spin saved under the current paytable', () => {
+    expect(restoreSpin(['agent', 'agent', 'token'], 10, 20)).toEqual(
+      evaluateSpin(['agent', 'agent', 'token'])
+    )
+  })
+
+  it('keeps the recorded payout rather than re-scoring it', () => {
+    expect(restoreSpin(['agent', 'agent', 'token'], 10, 25)).toMatchObject({
+      payout: 25,
+      net: 15,
+      outcome: 'win'
+    })
   })
 })
