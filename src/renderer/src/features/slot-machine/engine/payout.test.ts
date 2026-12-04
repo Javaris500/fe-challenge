@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Grid, Reels, SymbolId } from '@shared/game'
 import { calculateLineOdds, calculateOdds, calculateRuleChances } from './odds'
-import { calculatePayout, evaluateLines, evaluateSpin, isJackpot } from './payout'
+import { calculatePayout, evaluateLines, evaluateSpin, isJackpot, linesForBet } from './payout'
 import { spinReels } from './reels'
 
 const SYMBOL_IDS: SymbolId[] = ['agent', 'token', 'prompt']
@@ -93,6 +93,8 @@ describe('lines', () => {
     expect(five).toMatchObject({ bet: 60, payout: 100, net: 40, outcome: 'win' })
     expect(five.lineWins).toHaveLength(5)
     expect(isJackpot(five)).toBe(false)
+    // Saved spins keep their line count, including ones from before the price change
+    expect([10, 35, 60, 30, 50].map(linesForBet)).toEqual([1, 3, 5, 3, 5])
   })
 
   it('returns less as lines go up, because extra lines cost more', () => {

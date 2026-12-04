@@ -118,9 +118,16 @@ export function evaluateLines(
   return score(grid[1], grid, lines, LINE_PRICES[lines], payout, lineWins)
 }
 
-/** The line count a bet pays for; anything unexpected counts as 1 line */
+/**
+ * The line count a bet pays for. Spins saved before LINE_PRICES cost 10 a line
+ * (30 and 50), so those still read as 3 and 5. Anything else counts as 1 line.
+ */
 export function linesForBet(bet: number): LineCount {
-  return LINE_OPTIONS.find((n) => LINE_PRICES[n] === bet) ?? 1
+  return (
+    LINE_OPTIONS.find((n) => LINE_PRICES[n] === bet) ??
+    LINE_OPTIONS.find((n) => n * SPIN_COST === bet) ??
+    1
+  )
 }
 
 /**
