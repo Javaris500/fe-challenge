@@ -5,7 +5,7 @@
 **A three-reel slot machine built on Electron, React, TypeScript and SQLite.**
 
 Spin for coins with Agents, Tokens and Prompts. Every spin is saved to a local database,
-and the leaderboard remembers your best run.
+and the leaderboard remembers your best game.
 
 ![Electron](https://img.shields.io/badge/Electron-34-47848F?logo=electron&logoColor=white)
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
@@ -13,7 +13,7 @@ and the leaderboard remembers your best run.
 ![SQLite](https://img.shields.io/badge/SQLite-better--sqlite3-003B57?logo=sqlite&logoColor=white)
 ![Tests](https://img.shields.io/badge/tests-16%20passing-2EA44F)
 
-<img src=".github/readme/game.png" alt="The game screen after a 3 Agents win: three green reels, a +50 coins banner, the run log and stats" width="900" />
+<img src=".github/readme/game.png" alt="The game screen after a 3 Agents win: three green reels, a +50 coins banner, the spin log and stats" width="900" />
 
 </div>
 
@@ -81,7 +81,7 @@ A copy with real game data is included at [`database/slotmachine.db`](database/s
 ## How to play
 
 1. **Enter a name**, or pick a saved player. Your scores are saved under that name.
-2. **Press Run.** Each spin costs **10 coins**, and you start with **100**.
+2. **Press Spin.** Each spin costs **10 coins**, and you start with **100**.
 3. **Match symbols** to win coins. Order doesn't matter.
 4. When you can't afford a spin, it's **Game Over**. Press **Restart Game** to start again with 100 coins.
 
@@ -112,22 +112,22 @@ Every rule from the brief is implemented exactly. The two blank rows in the midd
 
 ### Core requirements
 
-| Requirement                         | How it's met                                                                                    | Where                                                                                                                                                            |
-| ----------------------------------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 3 reels, a random symbol each       | Independent weighted pick per reel, from `crypto.getRandomValues`                               | [`engine/reels.ts`](src/renderer/src/features/slot-machine/engine/reels.ts), [`engine/rng.ts`](src/renderer/src/features/slot-machine/engine/rng.ts)             |
-| Start with 100 coins, 10 per spin   | Fixed rules shared by main and renderer                                                         | [`shared/game.ts`](src/shared/game.ts)                                                                                                                           |
-| Can't spin under 10 coins           | `canSpin` gates the reducer and disables the button                                             | [`engine/reducer.ts`](src/renderer/src/features/slot-machine/engine/reducer.ts)                                                                                  |
-| Winning combinations                | Data-driven paytable, evaluated by symbol counts                                                | [`engine/paytable.ts`](src/renderer/src/features/slot-machine/engine/paytable.ts), [`engine/payout.ts`](src/renderer/src/features/slot-machine/engine/payout.ts) |
-| Feedback after every spin           | Banner with the result, coins won or lost, and the net                                          | [`ResultBanner`](src/renderer/src/features/slot-machine/components/ResultBanner/ResultBanner.tsx)                                                                |
-| Game Over with restart              | Summary panel with a **Restart Game** button                                                    | [`GameOverPanel`](src/renderer/src/features/slot-machine/components/GameOverPanel/GameOverPanel.tsx)                                                             |
-| Coin balance always visible         | Counter that counts up and down to the new value                                                | [`CoinCounter`](src/renderer/src/features/slot-machine/components/CoinCounter/CoinCounter.tsx)                                                                   |
-| Spin button disabled under 10 coins | Disabled in the Game Over state and while reels move                                            | [`SpinButton`](src/renderer/src/features/slot-machine/components/SpinButton/SpinButton.tsx)                                                                      |
-| Responsive                          | Two-column desktop layout; below 720px, a phone layout with the Run button pinned to the bottom | [`GameView`](src/renderer/src/app/GameView/GameView.tsx)                                                                                                         |
-| CSS styling                         | CSS Modules on top of a design-token file                                                       | [`tokens.css`](src/renderer/src/shared/styles/tokens.css)                                                                                                        |
-| State management                    | A pure reducer for the game, plus hooks for side effects                                        | [`useSlotGame`](src/renderer/src/features/slot-machine/hooks/useSlotGame.ts)                                                                                     |
-| Reusable components                 | `SlotReel`, `SpinButton`, `CoinCounter` and more, grouped by feature                            | [`features/`](src/renderer/src/features)                                                                                                                         |
-| Deduct before, pay after            | The cost is taken when the spin starts; the payout lands when the last reel stops               | [`engine/reducer.ts`](src/renderer/src/features/slot-machine/engine/reducer.ts)                                                                                  |
-| Restart Game button                 | On the Game Over panel, and in the footer at any time (press it twice to confirm)               | [`AppShell`](src/renderer/src/app/AppShell/AppShell.tsx)                                                                                                         |
+| Requirement                         | How it's met                                                                                     | Where                                                                                                                                                            |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 3 reels, a random symbol each       | Independent weighted pick per reel, from `crypto.getRandomValues`                                | [`engine/reels.ts`](src/renderer/src/features/slot-machine/engine/reels.ts), [`engine/rng.ts`](src/renderer/src/features/slot-machine/engine/rng.ts)             |
+| Start with 100 coins, 10 per spin   | Fixed rules shared by main and renderer                                                          | [`shared/game.ts`](src/shared/game.ts)                                                                                                                           |
+| Can't spin under 10 coins           | `canSpin` gates the reducer and disables the button                                              | [`engine/reducer.ts`](src/renderer/src/features/slot-machine/engine/reducer.ts)                                                                                  |
+| Winning combinations                | Data-driven paytable, evaluated by symbol counts                                                 | [`engine/paytable.ts`](src/renderer/src/features/slot-machine/engine/paytable.ts), [`engine/payout.ts`](src/renderer/src/features/slot-machine/engine/payout.ts) |
+| Feedback after every spin           | Banner with the result, coins won or lost, and the net                                           | [`ResultBanner`](src/renderer/src/features/slot-machine/components/ResultBanner/ResultBanner.tsx)                                                                |
+| Game Over with restart              | Summary panel with a **Restart Game** button                                                     | [`GameOverPanel`](src/renderer/src/features/slot-machine/components/GameOverPanel/GameOverPanel.tsx)                                                             |
+| Coin balance always visible         | Counter that counts up and down to the new value                                                 | [`CoinCounter`](src/renderer/src/features/slot-machine/components/CoinCounter/CoinCounter.tsx)                                                                   |
+| Spin button disabled under 10 coins | Disabled in the Game Over state and while reels move                                             | [`SpinButton`](src/renderer/src/features/slot-machine/components/SpinButton/SpinButton.tsx)                                                                      |
+| Responsive                          | Two-column desktop layout; below 720px, a phone layout with the Spin button pinned to the bottom | [`GameView`](src/renderer/src/app/GameView/GameView.tsx)                                                                                                         |
+| CSS styling                         | CSS Modules on top of a design-token file                                                        | [`tokens.css`](src/renderer/src/shared/styles/tokens.css)                                                                                                        |
+| State management                    | A pure reducer for the game, plus hooks for side effects                                         | [`useSlotGame`](src/renderer/src/features/slot-machine/hooks/useSlotGame.ts)                                                                                     |
+| Reusable components                 | `SlotReel`, `SpinButton`, `CoinCounter` and more, grouped by feature                             | [`features/`](src/renderer/src/features)                                                                                                                         |
+| Deduct before, pay after            | The cost is taken when the spin starts; the payout lands when the last reel stops                | [`engine/reducer.ts`](src/renderer/src/features/slot-machine/engine/reducer.ts)                                                                                  |
+| Restart Game button                 | On the Game Over panel, and in the footer at any time (press it twice to confirm)                | [`AppShell`](src/renderer/src/app/AppShell/AppShell.tsx)                                                                                                         |
 
 ### Bonus features
 
@@ -140,7 +140,7 @@ Every rule from the brief is implemented exactly. The two blank rows in the midd
 ### Beyond the brief
 
 - **Players and a leaderboard**: a player gate, the top 10 by best balance, and all-time stats for each player.
-- **Run log**: every spin in the session, newest first, with its symbols and net result.
+- **Spin log**: every spin in the session, newest first, with its symbols and net result.
 - **Crash recovery**: if the app closes mid-game without quitting cleanly, you're offered your unfinished game on the next launch. It's rebuilt from the saved spins.
 - **Saves that never block play**: spins are saved in the background, in order, with retries. If saving fails you can keep playing, and a **Retry** link appears.
 - **Accessibility**: real buttons and keyboard support, focus trapped in dialogs, results announced to screen readers, and the reduced-motion setting respected.
@@ -151,7 +151,7 @@ Every rule from the brief is implemented exactly. The two blank rows in the midd
 
 <table>
   <tr>
-    <td width="50%"><img src=".github/readme/auto-spin.png" alt="Auto-spin setup: choose 5, 10 or 25 runs and an optional stop-loss" /></td>
+    <td width="50%"><img src=".github/readme/auto-spin.png" alt="Auto-spin setup: choose 5, 10 or 25 spins and an optional stop-loss" /></td>
     <td width="50%"><img src=".github/readme/game-over.png" alt="Game Over panel with the session summary, top 3 players and Restart Game" /></td>
   </tr>
   <tr>
@@ -225,7 +225,7 @@ src/
     │   │   └── components/    # SlotReel, ReelSet, SpinButton, CoinCounter, ResultBanner, …
     │   ├── auto-spin/         # Stop rules, hook and control
     │   ├── session/           # Background save queue
-    │   ├── stats/             # Run log, stats panel, leaderboard
+    │   ├── stats/             # Spin log, stats panel, leaderboard
     │   └── player/            # Player gate
     ├── shared/                # Design tokens, UI primitives (Button, Dialog, Drawer, Popover), helpers
     └── dev/                   # The #preview state preview and its fixtures
@@ -254,7 +254,7 @@ stateDiagram-v2
 
 1. **The result is decided when the spin starts.** `SPIN_STARTED` draws the three symbols, works out the payout, and takes the 10-coin cost straight away. That's the brief's "deduct before each spin".
 2. **The reels only reveal it.** The animation can't change the outcome, and a second spin is ignored while one is in progress.
-3. **The payout lands when the last reel stops.** `SPIN_SETTLED` adds the winnings, records the spin in the run log, and moves to `gameOver` if fewer than 10 coins remain.
+3. **The payout lands when the last reel stops.** `SPIN_SETTLED` adds the winnings, records the spin in the spin log, and moves to `gameOver` if fewer than 10 coins remain.
 
 The reducer is pure, so the whole game can be replayed from a list of results. Crash recovery works exactly that way.
 
@@ -394,7 +394,7 @@ Every colour, size, radius, duration and z-index is a CSS custom property in `to
 <details>
 <summary><b>A theme on top of the brief's colours</b></summary>
 
-Agents, Tokens and Prompts, along with a **Run** button, give the game a theme that suits an AI company. The brief's requirements still map one to one: Agent is green, Token is blue, Prompt is pink, and Run is the spin button (the component is still `SpinButton`).
+Agents, Tokens and Prompts give the game a theme that suits an AI company, down to Game Over's "Out of compute". The brief's requirements still map one to one: Agent is green, Token is blue and Prompt is pink. Everything the player acts on keeps the brief's own words: **Spin**, **Game Over** and **Restart Game**.
 
 </details>
 
