@@ -81,7 +81,7 @@ A copy with real game data is included at [`database/slotmachine.db`](database/s
 ## How to play
 
 1. **Enter a name**, or pick a saved player. Your scores are saved under that name.
-2. **Press Spin.** Each spin costs **10 coins**, and you start with **100**. Play 1 line by default, or pick 3 lines for 35 or 5 lines for 60 from the **lines** button.
+2. **Press Spin.** Each spin costs **10 coins**, and you start with **100**. Play 1 line by default, or pick 3 or 5 lines from the **lines** button at 10 coins a line.
 3. **Match symbols** to win coins. Order doesn't matter.
 4. When you can't afford a spin, it's **Game Over**. Press **Restart Game** to start again with 100 coins.
 
@@ -108,15 +108,15 @@ Every rule from the brief is implemented exactly. The two blank rows in the midd
 
 ### Lines
 
-At 1 line the game is exactly the brief's: only the middle row pays. 3 lines add the top and bottom rows, and 5 add both diagonals. Each line is scored against the same paytable on its own, but extra lines cost a bit more than 10 coins each, so more lines pay more often and return less. The swing is the standard deviation of a spin's result (volatility):
+At 1 line the game is exactly the brief's: only the middle row pays. 3 lines add the top and bottom rows, and 5 add both diagonals. Each line costs the brief's 10 coins and is scored against the same paytable on its own, so every line count returns the same 74.4%. More lines pay more often and swing harder; the swing is the standard deviation of a spin's result (volatility):
 
 | Lines | Cost | Returns | Pays something | Comes out ahead | Swing per spin | Median game |
 | ----: | ---: | ------: | -------------: | --------------: | -------------: | ----------: |
 |     1 |   10 |   74.4% |          31.1% |           31.1% |          ±12.5 |    29 spins |
-|     3 |   35 |   63.8% |          67.3% |           21.1% |          ±21.6 |     9 spins |
-|     5 |   60 |   62.0% |          81.4% |           17.4% |          ±30.4 |     6 spins |
+|     3 |   30 |   74.4% |          67.3% |           25.2% |          ±21.6 |    12 spins |
+|     5 |   50 |   74.4% |          81.4% |           25.0% |          ±30.4 |     8 spins |
 
-With more lines a spin often pays something and still loses. The game says so: amber is kept for spins that came out ahead, a line that paid on a losing spin is outlined in white, and the banner reads "2 Agents + 1 Prompt paid 15. −20 coins overall." When coins run short the game steps down to the most lines you can afford, and Game Over still means fewer than 10 coins.
+With more lines a spin often pays something and still loses. The game says so: amber is kept for spins that came out ahead, a line that paid on a losing spin is outlined in white, and the banner reads "2 Agents + 1 Prompt paid 15. −15 coins overall." When coins run short the game steps down to the most lines you can afford, and Game Over still means fewer than 10 coins.
 
 ---
 
@@ -147,7 +147,7 @@ With more lines a spin often pays something and still loses. The game says so: a
 | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Auto-spin**  | Choose 5, 10 or 25 spins and an optional stop-loss before it starts. It stops when any line pays 30 or more, on Game Over, when you can't afford the next spin, or when your coins can only pay for fewer lines, and you can stop it at any time. It finishes the spin in progress before stopping |
 | **Animations** | Reels stop left to right, winning tiles light up, and the matching paytable row highlights. 3 Agents is a **jackpot**: each reel pops and bursts with light in turn. All motion turns off under the OS **reduced motion** setting                                                                  |
-| **More lines** | Play 1, 3 or 5 lines across three rows: the middle row, then the top and bottom rows, then both diagonals. Each line pays on its own; 3 lines cost 35 and 5 cost 60. See [Lines](#lines)                                                                                                           |
+| **More lines** | Play 1, 3 or 5 lines across three rows: the middle row, then the top and bottom rows, then both diagonals. Each line costs 10 coins and pays on its own. See [Lines](#lines)                                                                                                                       |
 | **Sound**      | Tones generated with the Web Audio API, so there are no audio files. A click per reel, a chime on wins and a longer fanfare for the jackpot. Losses are silent. Toggle it in the top bar                                                                                                           |
 
 ### Beyond the brief
@@ -267,7 +267,7 @@ stateDiagram-v2
   idle --> idle: RESTARTED
 ```
 
-1. **The result is decided when the spin starts.** `SPIN_STARTED` draws the symbols, works out the payout, and takes the cost (10, 35 or 60 coins) straight away. That's the brief's "deduct before each spin".
+1. **The result is decided when the spin starts.** `SPIN_STARTED` draws the symbols, works out the payout, and takes the cost (10 coins a line) straight away. That's the brief's "deduct before each spin".
 2. **The reels only reveal it.** The animation can't change the outcome, and a second spin is ignored while one is in progress.
 3. **The payout lands when the last reel stops.** `SPIN_SETTLED` adds the winnings, records the spin in the spin log, and moves to `gameOver` if fewer than 10 coins remain.
 
@@ -370,14 +370,14 @@ Each rule is data, such as `{ agent: 2, token: 1 }`, and the evaluator compares 
 <details open>
 <summary><b>Weighted reels and a 74.4% return</b></summary>
 
-The game started with equal weights and a 79.6% return. It felt too generous, so Agents were made slightly rarer (9 in 29 instead of 1 in 3) rather than cutting any payout: every rule from the brief stays as written, and a game lasts about 29 spins instead of 33. The odds are still exact, because each of the 27 results has a known probability. Extra lines cost a bit more than 10 coins each (35 for 3, 60 for 5), which makes them the harder bet without changing the paytable. The trade-off is that the chances no longer divide evenly, so the paytable shows them rounded, such as 1 in 33.
+The game started with equal weights and a 79.6% return. It felt too generous, so Agents were made slightly rarer (9 in 29 instead of 1 in 3) rather than cutting any payout: every rule from the brief stays as written, and a game lasts about 29 spins instead of 33. The odds are still exact, because each of the 27 results has a known probability. Lines cost the brief's 10 coins each, so 3 and 5 lines return the same as 1; they only make the game swingier. A surcharge on extra lines (35 for 3, 60 for 5) was tried to make them harder, then dropped: it would have made a spin cost something other than the brief's 10 coins a line. The trade-off is that the chances no longer divide evenly, so the paytable shows them rounded, such as 1 in 33.
 
 </details>
 
 <details>
 <summary><b>The main process re-checks everything</b></summary>
 
-The renderer is treated as untrusted. Every IPC argument is validated: name length, positive integer ids, the bet must be the price of 1, 3 or 5 lines, and reels must be three known symbols. The ending balance is calculated from the saved spins, never accepted from the renderer.
+The renderer is treated as untrusted. Every IPC argument is validated: name length, positive integer ids, the bet must be 10 coins a line for 1, 3 or 5 lines, and reels must be three known symbols. The ending balance is calculated from the saved spins, never accepted from the renderer.
 
 </details>
 
