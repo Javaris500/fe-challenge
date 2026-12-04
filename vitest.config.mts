@@ -14,7 +14,11 @@ export default defineConfig({
       {
         // Pure TypeScript: runs on any Node
         extends: true,
-        test: { name: 'renderer', environment: 'node', include: ['src/renderer/**/*.test.ts'] }
+        test: {
+          name: 'renderer',
+          environment: 'node',
+          include: ['src/renderer/**/*.test.{ts,tsx}']
+        }
       },
       {
         // better-sqlite3 is compiled for Electron, so these run on Electron's Node (yarn test:main)
