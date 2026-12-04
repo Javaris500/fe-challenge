@@ -155,8 +155,8 @@ export function SlotReel({
           )
         )}
       </div>
-      {landCount > 0 && <span key={landCount} className={styles.flash} />}
-      {burst && !reducedMotion && <span key={spinKey} className={styles.burst} />}
+      {landCount > 0 && <span key={`flash-${landCount}`} className={styles.flash} />}
+      {burst && !reducedMotion && <span key={`burst-${spinKey}`} className={styles.burst} />}
       <span className={styles.ring} />
     </div>
   )
