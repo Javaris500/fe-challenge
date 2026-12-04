@@ -7,10 +7,10 @@ const api: SlotApi = {
     ipcRenderer.invoke(IPC_CHANNELS.getOrCreatePlayer, playerName),
   startGame: (playerId: number, startingBalance: number) =>
     ipcRenderer.invoke(IPC_CHANNELS.startGame, playerId, startingBalance),
-  endGame: (gameId: number, endingBalance: number) =>
-    ipcRenderer.invoke(IPC_CHANNELS.endGame, gameId, endingBalance),
-  recordSpin: (gameId: number, symbols: string, betAmount: number, winAmount: number) =>
-    ipcRenderer.invoke(IPC_CHANNELS.recordSpin, gameId, symbols, betAmount, winAmount),
+  endGame: (gameId) => ipcRenderer.invoke(IPC_CHANNELS.endGame, gameId),
+  getOpenGame: (playerId) => ipcRenderer.invoke(IPC_CHANNELS.getOpenGame, playerId),
+  recordSpin: (gameId, reels, bet, payout) =>
+    ipcRenderer.invoke(IPC_CHANNELS.recordSpin, gameId, reels, bet, payout),
   getLeaderboard: () => ipcRenderer.invoke(IPC_CHANNELS.getLeaderboard)
 }
 

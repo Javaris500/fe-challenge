@@ -2,6 +2,7 @@ import { app, BrowserWindow } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer } from '@electron-toolkit/utils'
 import { closeDatabase, openDatabase } from './db/connection'
+import { closeStaleGames } from './db/repositories/games'
 import { registerIpcHandlers } from './ipc/handlers'
 import { createMainWindow } from './window'
 
@@ -16,7 +17,12 @@ app.whenReady().then(() => {
 
   const dbPath = join(app.getPath('userData'), 'slotmachine.db')
   console.log(`Database path: ${dbPath}`)
-  openDatabase(dbPath)
+  const db = openDatabase(dbPath)
+
+  // Close games left open by older sessions or a crash; each player's latest stays resumable
+  const closed = closeStaleGames(db)
+  if (closed > 0) console.log(`Closed ${closed} stale game(s)`)
+
   registerIpcHandlers()
 
   createMainWindow()

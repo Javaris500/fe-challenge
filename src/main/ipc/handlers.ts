@@ -1,7 +1,8 @@
 import { ipcMain } from 'electron'
 import { IPC_CHANNELS } from '@shared/api'
+import type { Reels } from '@shared/game'
 import { getDatabase } from '../db/connection'
-import { endGame, startGame } from '../db/repositories/games'
+import { endGame, getOpenGame, startGame } from '../db/repositories/games'
 import { getLeaderboard, getOrCreatePlayer } from '../db/repositories/players'
 import { recordSpin } from '../db/repositories/spins'
 
@@ -18,14 +19,16 @@ export function registerIpcHandlers(): void {
     startGame(getDatabase(), playerId, startingBalance)
   )
 
-  ipcMain.handle(IPC_CHANNELS.endGame, (_, gameId: number, endingBalance: number) =>
-    endGame(getDatabase(), gameId, endingBalance)
+  ipcMain.handle(IPC_CHANNELS.endGame, (_, gameId: number) => endGame(getDatabase(), gameId))
+
+  ipcMain.handle(IPC_CHANNELS.getOpenGame, (_, playerId: number) =>
+    getOpenGame(getDatabase(), playerId)
   )
 
   ipcMain.handle(
     IPC_CHANNELS.recordSpin,
-    (_, gameId: number, symbols: string, betAmount: number, winAmount: number) =>
-      recordSpin(getDatabase(), gameId, symbols, betAmount, winAmount)
+    (_, gameId: number, reels: Reels, bet: number, payout: number) =>
+      recordSpin(getDatabase(), gameId, reels, bet, payout)
   )
 
   ipcMain.handle(IPC_CHANNELS.getLeaderboard, () => getLeaderboard(getDatabase()))

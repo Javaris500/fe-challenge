@@ -5,12 +5,14 @@
  * `window.api`, and the renderer calls them. Keeping one definition here means
  * all three sides are type-checked against the same shapes.
  */
+import type { Reels } from './game'
 
 /** IPC channel names, used by both preload (invoke) and main (handle) */
 export const IPC_CHANNELS = {
   getOrCreatePlayer: 'get-or-create-player',
   startGame: 'start-game',
   endGame: 'end-game',
+  getOpenGame: 'get-open-game',
   recordSpin: 'record-spin',
   getLeaderboard: 'get-leaderboard'
 } as const satisfies Record<keyof SlotApi, string>
@@ -33,19 +35,41 @@ export interface StartedGame {
   gameId: number
 }
 
+export interface EndedGame {
+  gameId: number
+  /** Worked out from the saved spins, not taken from the caller */
+  endingBalance: number
+}
+
+/** A spin as saved, enough to replay it */
+export interface SavedSpin {
+  reels: Reels
+  bet: number
+  payout: number
+}
+
+/** A game that was never closed (the app quit or crashed mid-session) */
+export interface OpenGame {
+  gameId: number
+  startingBalance: number
+  /** ISO 8601, UTC */
+  startedAt: string
+  /** Oldest first */
+  spins: SavedSpin[]
+}
+
 export interface RecordedSpin {
   spinId: number
 }
 
 export interface SlotApi {
   getOrCreatePlayer: (playerName: string) => Promise<Player>
+  /** Starts a game and closes any game the player still had open */
   startGame: (playerId: number, startingBalance: number) => Promise<StartedGame>
-  endGame: (gameId: number, endingBalance: number) => Promise<void>
-  recordSpin: (
-    gameId: number,
-    symbols: string,
-    betAmount: number,
-    winAmount: number
-  ) => Promise<RecordedSpin>
+  /** Closes the game; safe to call twice */
+  endGame: (gameId: number) => Promise<EndedGame>
+  /** The player's open game, for Resume, or null */
+  getOpenGame: (playerId: number) => Promise<OpenGame | null>
+  recordSpin: (gameId: number, reels: Reels, bet: number, payout: number) => Promise<RecordedSpin>
   getLeaderboard: () => Promise<LeaderboardEntry[]>
 }

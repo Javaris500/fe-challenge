@@ -34,10 +34,10 @@ const DatabaseTest = (): React.ReactElement => {
       const game = await window.api.startGame(player.player_id, 100)
 
       // Record a test spin
-      await window.api.recordSpin(game.gameId, '🍒🍋🍊', 10, 15)
+      await window.api.recordSpin(game.gameId, ['agent', 'token', 'agent'], 10, 20)
 
       // End the game
-      await window.api.endGame(game.gameId, 105)
+      await window.api.endGame(game.gameId)
 
       setMessage(
         `Test complete: Added player ${player.name} (ID: ${player.player_id}) and recorded test data`
