@@ -10,7 +10,7 @@ export {
 } from './payout'
 export { cryptoRandom, createSeededRandom, pickWeighted, type RandomFn, type Weighted } from './rng'
 export { REEL_WEIGHTS, spinReels, type ReelWeights } from './reels'
-export { calculateOdds, type PaytableOdds } from './odds'
+export { calculateOdds, calculateRuleChances, type PaytableOdds } from './odds'
 export { createSpin } from './spin'
 export {
   INITIAL_REELS,

@@ -14,7 +14,7 @@
 .row {
   gap: var(--space-3);
   min-height: var(--size-input);
-  padding: 0 var(--space-3);
+  padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-lg);
 }
 
@@ -26,6 +26,13 @@
 
 .name {
   min-width: 0;
+}
+
+/* How often the row hits, under its name */
+.chance {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
 }
 
 .pay {

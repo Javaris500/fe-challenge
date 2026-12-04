@@ -1,8 +1,8 @@
 import type { ReactElement } from 'react'
 import { SPIN_COST, SYMBOLS, type SpinResult, type SymbolId } from '@shared/game'
-import { cx } from '../../../../shared/lib/format'
+import { cx, formatChance } from '../../../../shared/lib/format'
 import { Drawer } from '../../../../shared/ui'
-import { PAYTABLE, calculateOdds, type PaytableRule } from '../../engine'
+import { PAYTABLE, calculateOdds, calculateRuleChances, type PaytableRule } from '../../engine'
 import { SymbolTile } from '../SymbolTile/SymbolTile'
 import styles from './PaytableDrawer.module.css'
 
@@ -11,6 +11,11 @@ export interface PaytableDrawerProps {
   /** The row that just hit is outlined. */
   lastResult: SpinResult | null
   onClose: () => void
+}
+
+/** Keep each count with its symbol, so "2 Agents + 1 Prompt" wraps at the plus */
+function wrapLabel(label: string): string {
+  return label.replace(/(\d) /g, '$1\u00a0')
 }
 
 /** Expand a rule's counts into the tiles to draw, in SYMBOLS order. */
@@ -25,7 +30,9 @@ function hitClass(ruleId: string, lastResult: SpinResult | null): string | false
   return lastResult.outcome === 'win' ? styles.hitWin : styles.hit
 }
 
-const RETURN_PERCENT = Math.round(calculateOdds().returnToPlayer * 100)
+const ODDS = calculateOdds()
+const CHANCES = calculateRuleChances()
+const RETURN_PERCENT = Math.round(ODDS.returnToPlayer * 100)
 
 export function PaytableDrawer({ open, lastResult, onClose }: PaytableDrawerProps): ReactElement {
   return (
@@ -38,7 +45,10 @@ export function PaytableDrawer({ open, lastResult, onClose }: PaytableDrawerProp
                 <SymbolTile key={i} symbol={symbol} size="chipLg" />
               ))}
             </span>
-            <span className={styles.name}>{rule.label}</span>
+            <span className={styles.name}>
+              {wrapLabel(rule.label)}
+              <span className={styles.chance}>{formatChance(CHANCES[rule.id])}</span>
+            </span>
             <span className={styles.pay}>
               <span className={styles.payout}>{rule.payout}</span>
               <span className={styles.net}>
@@ -48,11 +58,17 @@ export function PaytableDrawer({ open, lastResult, onClose }: PaytableDrawerProp
           </li>
         ))}
         <li className={styles.other}>
-          <span>Anything else</span>
+          <span className={styles.name}>
+            Anything else
+            <span className={styles.chance}>{formatChance(1 - ODDS.hitRate)}</span>
+          </span>
           <span className={styles.payout}>0</span>
         </li>
       </ul>
-      <p className={styles.note}>Any order counts. Returns about {RETURN_PERCENT}% over time.</p>
+      <p className={styles.note}>
+        Any order counts. Pays on {formatChance(ODDS.hitRate)} spins and returns about{' '}
+        {RETURN_PERCENT}% of what you bet over time.
+      </p>
       <p className={styles.note}>
         Each spin costs {SPIN_COST} coins. Net is the payout minus that cost.
       </p>
@@ -76,7 +92,7 @@ export function PaytableStrip({ lastResult }: PaytableStripProps): ReactElement 
             Object.keys(rule.counts).length > 1 && styles.pair,
             hitClass(rule.id, lastResult)
           )}
-          title={rule.label}
+          title={`${rule.label} · ${formatChance(CHANCES[rule.id])}`}
         >
           <span className={styles.tiles}>
             {ruleSymbols(rule).map((symbol, i) => (

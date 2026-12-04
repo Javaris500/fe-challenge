@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Reels, SymbolId } from '@shared/game'
-import { calculateOdds } from './odds'
+import { calculateOdds, calculateRuleChances } from './odds'
 import { calculatePayout, evaluateSpin } from './payout'
 import { spinReels } from './reels'
 
@@ -57,6 +57,12 @@ describe('odds', () => {
     const odds = calculateOdds()
     expect(odds.expectedPayout).toBeCloseTo(215 / 27, 10)
     expect(odds.hitRate).toBeCloseTo(9 / 27, 10)
+  })
+
+  it('gives each row its exact chance', () => {
+    const chances = calculateRuleChances()
+    expect(chances['three-agent']).toBeCloseTo(1 / 27, 10)
+    expect(chances['two-agent-one-token']).toBeCloseTo(3 / 27, 10)
   })
 
   it('maps the random source onto the reels', () => {
