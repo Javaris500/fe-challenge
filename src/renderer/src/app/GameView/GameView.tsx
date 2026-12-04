@@ -12,6 +12,7 @@ import {
   ResultBanner,
   SpinButton,
   SymbolTile,
+  isJackpot,
   selectBalanceHistory,
   useSpinSound,
   type SlotGame
@@ -151,6 +152,7 @@ export function GameView({
                 reels={state.reels}
                 reducedMotion={reducedMotion}
                 highlight={won}
+                jackpot={state.lastResult !== null && isJackpot(state.lastResult)}
                 onReelStopped={sound.onReelStopped}
                 onAllStopped={game.settleSpin}
               />

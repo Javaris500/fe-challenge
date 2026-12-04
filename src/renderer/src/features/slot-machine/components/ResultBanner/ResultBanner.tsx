@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react'
 import type { Phase, SpinResult } from '@shared/game'
 import { cx } from '../../../../shared/lib/format'
+import { isJackpot } from '../../engine'
 import { describeResult } from '../../resultCopy'
 import styles from './ResultBanner.module.css'
 
@@ -13,7 +14,7 @@ export interface ResultBannerProps {
 }
 
 interface View {
-  tone: 'neutral' | 'muted' | 'win'
+  tone: 'neutral' | 'muted' | 'win' | 'jackpot'
   tag: string
   lead: string
   amount: string
@@ -60,7 +61,13 @@ function toView({ phase, result, bet, note }: ResultBannerProps): View {
     .filter(Boolean)
     .join(' ')
   return {
-    tone: result.outcome === 'win' ? 'win' : result.outcome === 'loss' ? 'muted' : 'neutral',
+    tone: isJackpot(result)
+      ? 'jackpot'
+      : result.outcome === 'win'
+        ? 'win'
+        : result.outcome === 'loss'
+          ? 'muted'
+          : 'neutral',
     tag: copy.tag,
     lead: copy.lead,
     // Middle dot so the note doesn't run into the result

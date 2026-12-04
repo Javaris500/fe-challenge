@@ -16,6 +16,8 @@ export interface SlotReelProps {
   spinKey: number
   reducedMotion: boolean
   highlighted: boolean
+  /** Jackpot: a one-time burst of light from the tile */
+  burst?: boolean
   onStopped: (index: number) => void
 }
 
@@ -44,6 +46,7 @@ export function SlotReel({
   spinKey,
   reducedMotion,
   highlighted,
+  burst = false,
   onStopped
 }: SlotReelProps): ReactElement {
   const [run, setRun] = useState<Run | null>(null)
@@ -94,17 +97,22 @@ export function SlotReel({
   const resting: SymbolId = spinning ? shownRef.current : symbol
   const tiles: SymbolId[] = run ? run.strip : [resting, resting]
   const shownAt = run && !run.moving ? tiles.length - 1 : 1
-  const vars = {
-    '--reel-shift': String(shownAt / tiles.length),
-    '--reel-index': String(index)
-  } as CSSProperties
+  const shift = { '--reel-shift': String(shownAt / tiles.length) } as CSSProperties
+  const order = { '--reel-index': String(index) } as CSSProperties
 
   return (
-    <div className={cx(styles.window, highlighted && styles.highlighted)}>
+    <div
+      className={cx(
+        styles.window,
+        highlighted && styles.highlighted,
+        burst && !reducedMotion && styles.jackpot
+      )}
+      style={order}
+    >
       <div
         key={reducedMotion ? `fade-${spinKey}` : 'strip'}
         className={cx(styles.strip, run?.moving && styles.moving, reducedMotion && styles.fade)}
-        style={vars}
+        style={shift}
         onTransitionEnd={handleTransitionEnd}
       >
         {tiles.map((id, i) => (
@@ -112,6 +120,7 @@ export function SlotReel({
         ))}
       </div>
       {landCount > 0 && <span key={landCount} className={styles.flash} />}
+      {burst && !reducedMotion && <span key={spinKey} className={styles.burst} />}
       <span className={styles.ring} />
     </div>
   )

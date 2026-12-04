@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react'
 import type { Phase, SpinResult } from '@shared/game'
 import { createSound, type SoundPlayer } from '../../../shared/lib/sound'
-
-/** Payout at which the win chime gets its extra note. */
-const TOP_PAYOUT = 50
+import { isJackpot } from '../engine'
 
 export interface SpinSound {
   /** Pass to ReelSet's onReelStopped. */
@@ -29,7 +27,7 @@ export function useSpinSound(
     if (phase === 'spinning') player.current?.play('start')
     else if (was === 'spinning' && lastResult) {
       if (lastResult.outcome === 'win')
-        player.current?.play(lastResult.payout >= TOP_PAYOUT ? 'bigWin' : 'win')
+        player.current?.play(isJackpot(lastResult) ? 'jackpot' : 'win')
       else if (lastResult.outcome === 'breakEven') player.current?.play('even')
     }
   }, [phase, lastResult])

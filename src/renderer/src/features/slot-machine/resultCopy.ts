@@ -1,5 +1,5 @@
 import type { RunLogEntry, SpinResult } from '@shared/game'
-import { PAYTABLE, findRule } from './engine'
+import { PAYTABLE, findRule, isJackpot } from './engine'
 
 const MINUS = '\u2212'
 
@@ -21,12 +21,13 @@ function ruleLabel(ruleId: string): string {
 export function describeResult(result: SpinResult): ResultCopy {
   if (result.outcome === 'win') {
     const name = ruleLabel(result.ruleId)
+    const jackpot = isJackpot(result)
     return {
-      tag: 'WIN',
+      tag: jackpot ? 'JACKPOT' : 'WIN',
       lead: `${name}!`,
       amount: `+${result.payout} coins`,
       netChip: `net +${result.net}`,
-      live: `${name}! +${result.payout} coins (net +${result.net})`
+      live: `${jackpot ? 'Jackpot! ' : ''}${name}! +${result.payout} coins (net +${result.net})`
     }
   }
   if (result.outcome === 'breakEven') {

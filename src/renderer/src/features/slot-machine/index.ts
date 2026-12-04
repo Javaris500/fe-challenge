@@ -18,7 +18,7 @@ export type {
 export { GameOverPanel } from './components/GameOverPanel/GameOverPanel'
 export type { GameOverPanelProps } from './components/GameOverPanel/GameOverPanel'
 
-export { selectBalanceHistory } from './engine'
+export { isJackpot, selectBalanceHistory } from './engine'
 export { describeResult, describeLogEntry } from './resultCopy'
 export type { ResultCopy } from './resultCopy'
 export { useSpinSound } from './hooks/useSpinSound'

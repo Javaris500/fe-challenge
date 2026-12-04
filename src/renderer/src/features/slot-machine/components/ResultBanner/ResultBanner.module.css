@@ -8,9 +8,29 @@
   color: var(--color-text-muted);
 }
 
-.win {
+.win,
+.jackpot {
   border-top-color: var(--color-win);
   color: var(--color-win);
+}
+
+/* Jackpot: a filled tag and a one-time glow that fades out */
+.jackpot {
+  animation: jackpot-glow var(--dur-jackpot) var(--ease-out);
+}
+
+.jackpot .tag {
+  background: var(--color-win);
+  color: var(--color-ink);
+}
+
+@keyframes jackpot-glow {
+  from {
+    background-color: var(--color-win-wash);
+  }
+  to {
+    background-color: var(--color-win-clear);
+  }
 }
 
 .visual {

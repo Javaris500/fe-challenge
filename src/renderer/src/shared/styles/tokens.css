@@ -22,6 +22,9 @@
   /* Colour: meaning. Amber is reserved for net-positive results. */
   --color-win: oklch(0.84 0.15 82);
   --color-win-glow: oklch(0.84 0.15 82 / 0.55);
+  --color-win-wash: oklch(0.84 0.15 82 / 0.3);
+  --color-win-clear: oklch(0.84 0.15 82 / 0);
+  --color-burst-core: oklch(1 0 0 / 0.8);
   --color-ok: oklch(0.84 0.19 150);
   --color-primary-edge: oklch(0.62 0.03 262);
   --color-scrim: oklch(0.1 0.03 262 / 0.55);
@@ -165,6 +168,9 @@
   --dur-delta-delay: 300ms;
   --dur-reel-base: 900ms;
   --dur-reel-stagger: 400ms;
+  --dur-burst: 800ms;
+  --dur-burst-stagger: 120ms;
+  --dur-jackpot: 1600ms;
 
   /* Motion: easings */
   --ease-out: cubic-bezier(0.2, 0.7, 0.3, 1);

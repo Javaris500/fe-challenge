@@ -32,5 +32,8 @@ export const PAYTABLE: readonly PaytableRule[] = [
   }
 ]
 
+/** The top prize: whatever the best row pays */
+export const JACKPOT_PAYOUT = Math.max(...PAYTABLE.map((rule) => rule.payout))
+
 /** ruleId reported when no row matches */
 export const NO_RULE_ID = 'none'

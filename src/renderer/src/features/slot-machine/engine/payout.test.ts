@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Reels, SymbolId } from '@shared/game'
 import { calculateOdds, calculateRuleChances } from './odds'
-import { calculatePayout, evaluateSpin } from './payout'
+import { calculatePayout, evaluateSpin, isJackpot } from './payout'
 import { spinReels } from './reels'
 
 const SYMBOL_IDS: SymbolId[] = ['agent', 'token', 'prompt']
@@ -49,6 +49,11 @@ describe('evaluateSpin', () => {
       outcome: 'loss',
       ruleId: 'none'
     })
+  })
+
+  it('treats only the top payout as the jackpot', () => {
+    expect(isJackpot(evaluateSpin(['agent', 'agent', 'agent']))).toBe(true)
+    expect(isJackpot(evaluateSpin(['token', 'token', 'token']))).toBe(false)
   })
 })
 

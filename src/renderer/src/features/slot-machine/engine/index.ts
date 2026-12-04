@@ -1,10 +1,11 @@
 /** Game logic only: no React, Electron or database, so it all runs in plain tests. */
-export { PAYTABLE, NO_RULE_ID, type PaytableRule } from './paytable'
+export { PAYTABLE, JACKPOT_PAYOUT, NO_RULE_ID, type PaytableRule } from './paytable'
 export {
   calculatePayout,
   countSymbols,
   evaluateSpin,
   findRule,
+  isJackpot,
   outcomeFor,
   restoreSpin
 } from './payout'

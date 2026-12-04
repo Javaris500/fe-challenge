@@ -11,6 +11,8 @@ export interface ReelSetProps {
   reducedMotion: boolean
   /** True only for net-positive results. */
   highlight?: boolean
+  /** True for the top prize: each reel bursts as well as glowing. */
+  jackpot?: boolean
   /** Fires as each reel lands (for sound). */
   onReelStopped?: (index: number) => void
   /** Fires once per spin after the last reel lands. */
@@ -23,6 +25,7 @@ export function ReelSet({
   reels,
   reducedMotion,
   highlight = false,
+  jackpot = false,
   onReelStopped,
   onAllStopped
 }: ReelSetProps): ReactElement {
@@ -55,6 +58,7 @@ export function ReelSet({
           spinKey={spinKey}
           reducedMotion={reducedMotion}
           highlighted={highlight && phase !== 'spinning'}
+          burst={jackpot && phase !== 'spinning'}
           onStopped={handleStopped}
         />
       ))}

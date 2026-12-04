@@ -1,4 +1,4 @@
-export type SoundKind = 'start' | 'stop' | 'win' | 'bigWin' | 'even'
+export type SoundKind = 'start' | 'stop' | 'win' | 'jackpot' | 'even'
 
 export interface SoundPlayer {
   play: (kind: SoundKind) => void
@@ -29,13 +29,23 @@ const SCORES: Record<SoundKind, Note[]> = {
     volume: 0.09,
     delay: i * 0.09
   })),
-  bigWin: [...WIN_NOTES, 1047].map((freq, i) => ({
-    freq,
-    duration: 0.22,
-    wave: 'triangle' as Wave,
-    volume: 0.09,
-    delay: i * 0.09
-  })),
+  // The win run twice, an octave apart, then a held chord
+  jackpot: [
+    ...[...WIN_NOTES, ...WIN_NOTES.map((f) => f * 2)].map((freq, i) => ({
+      freq,
+      duration: 0.2,
+      wave: 'triangle' as Wave,
+      volume: 0.08,
+      delay: i * 0.08
+    })),
+    ...[1047, 1319, 1568].map((freq) => ({
+      freq,
+      duration: 0.9,
+      wave: 'triangle' as Wave,
+      volume: 0.05,
+      delay: 0.5
+    }))
+  ],
   even: [{ freq: 440, duration: 0.18, wave: 'sine', volume: 0.06, delay: 0 }]
 }
 

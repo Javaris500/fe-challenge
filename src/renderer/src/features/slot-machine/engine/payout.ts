@@ -1,5 +1,5 @@
 import { SPIN_COST, type Outcome, type Reels, type SpinResult, type SymbolId } from '@shared/game'
-import { NO_RULE_ID, PAYTABLE, type PaytableRule } from './paytable'
+import { JACKPOT_PAYOUT, NO_RULE_ID, PAYTABLE, type PaytableRule } from './paytable'
 
 type SymbolCounts = Record<SymbolId, number>
 
@@ -35,6 +35,10 @@ export function outcomeFor(net: number): Outcome {
   if (net > 0) return 'win'
   if (net === 0) return 'breakEven'
   return 'loss'
+}
+
+export function isJackpot(result: SpinResult): boolean {
+  return result.outcome === 'win' && result.payout >= JACKPOT_PAYOUT
 }
 
 /** Score a finished spin: payout, net and outcome */

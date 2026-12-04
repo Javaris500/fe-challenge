@@ -44,9 +44,47 @@
   transition: box-shadow var(--dur-ring) var(--ease-out);
 }
 
+/* Jackpot: each tile pops and bursts with light in turn, once */
+.jackpot {
+  animation: pop var(--dur-burst) var(--ease-out) calc(var(--reel-index) * var(--dur-burst-stagger))
+    both;
+}
+
+.burst {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle,
+    var(--color-burst-core) 0%,
+    var(--color-win-glow) 35%,
+    transparent 70%
+  );
+  opacity: 0;
+  pointer-events: none;
+  animation: burst var(--dur-burst) var(--ease-out)
+    calc(var(--reel-index) * var(--dur-burst-stagger)) both;
+}
+
 /* Net-positive spins only. */
 .highlighted .ring {
   box-shadow: var(--shadow-win);
+}
+
+@keyframes pop {
+  35% {
+    transform: scale(1.05);
+  }
+}
+
+@keyframes burst {
+  from {
+    opacity: 1;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.6);
+  }
 }
 
 @keyframes fade {
