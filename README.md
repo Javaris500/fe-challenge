@@ -143,12 +143,12 @@ With more lines a spin often pays something and still loses. The game says so: a
 
 ### Bonus features
 
-| Feature        | Details                                                                                                                                                                                                                                              |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Auto-spin**  | Choose 5, 10 or 25 spins and an optional stop-loss before it starts. It stops when any line pays 30 or more, on Game Over, or when you can't afford the next spin, and you can stop it at any time. It finishes the spin in progress before stopping |
-| **Animations** | Reels stop left to right, winning tiles light up, and the matching paytable row highlights. 3 Agents is a **jackpot**: each reel pops and bursts with light in turn. All motion turns off under the OS **reduced motion** setting                    |
-| **More lines** | Play 1, 3 or 5 lines across three rows: the middle row, then the top and bottom rows, then both diagonals. Each line pays on its own; 3 lines cost 35 and 5 cost 60. See [Lines](#lines)                                                             |
-| **Sound**      | Tones generated with the Web Audio API, so there are no audio files. A click per reel, a chime on wins and a longer fanfare for the jackpot. Losses are silent. Toggle it in the top bar                                                             |
+| Feature        | Details                                                                                                                                                                                                                                                                                            |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Auto-spin**  | Choose 5, 10 or 25 spins and an optional stop-loss before it starts. It stops when any line pays 30 or more, on Game Over, when you can't afford the next spin, or when your coins can only pay for fewer lines, and you can stop it at any time. It finishes the spin in progress before stopping |
+| **Animations** | Reels stop left to right, winning tiles light up, and the matching paytable row highlights. 3 Agents is a **jackpot**: each reel pops and bursts with light in turn. All motion turns off under the OS **reduced motion** setting                                                                  |
+| **More lines** | Play 1, 3 or 5 lines across three rows: the middle row, then the top and bottom rows, then both diagonals. Each line pays on its own; 3 lines cost 35 and 5 cost 60. See [Lines](#lines)                                                                                                           |
+| **Sound**      | Tones generated with the Web Audio API, so there are no audio files. A click per reel, a chime on wins and a longer fanfare for the jackpot. Losses are silent. Toggle it in the top bar                                                                                                           |
 
 ### Beyond the brief
 
