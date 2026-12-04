@@ -71,7 +71,11 @@ export function PaytableStrip({ lastResult }: PaytableStripProps): ReactElement 
       {PAYTABLE.map((rule) => (
         <li
           key={rule.id}
-          className={cx(styles.cell, hitClass(rule.id, lastResult))}
+          className={cx(
+            styles.cell,
+            Object.keys(rule.counts).length > 1 && styles.pair,
+            hitClass(rule.id, lastResult)
+          )}
           title={rule.label}
         >
           <span className={styles.tiles}>
