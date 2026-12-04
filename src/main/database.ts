@@ -123,18 +123,22 @@ export function setupIpcHandlers(): void {
   ipcMain.handle(
     'record-spin',
     (_, gameId: number, symbols: string, betAmount: number, winAmount: number): RecordedSpin => {
-      const result = getDatabase()
-        .prepare(
-          `
+      const db = getDatabase()
+
+      // Insert the spin and update the player's stats in one transaction, so a
+      // failure can never leave a spin saved without its stats, or the reverse.
+      const recordSpin = db.transaction((): RecordedSpin => {
+        const result = db
+          .prepare(
+            `
       INSERT INTO spins (game_id, symbols, bet_amount, win_amount)
       VALUES (?, ?, ?, ?)
     `
-        )
-        .run(gameId, symbols, betAmount, winAmount)
+          )
+          .run(gameId, symbols, betAmount, winAmount)
 
-      // Update player stats
-      getDatabase()
-        .prepare(
+        // Update player stats
+        db.prepare(
           `
       UPDATE players SET 
         total_spins = total_spins + 1,
@@ -153,10 +157,12 @@ export function setupIpcHandlers(): void {
         END
       WHERE player_id = (SELECT player_id FROM games WHERE game_id = ?)
     `
-        )
-        .run(gameId, gameId, gameId, gameId, gameId)
+        ).run(gameId, gameId, gameId, gameId, gameId)
 
-      return { spinId: Number(result.lastInsertRowid) }
+        return { spinId: Number(result.lastInsertRowid) }
+      })
+
+      return recordSpin()
     }
   )
 
