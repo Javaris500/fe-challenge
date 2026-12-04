@@ -11,7 +11,7 @@ and the leaderboard remembers your best game.
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-better--sqlite3-003B57?logo=sqlite&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-16%20passing-2EA44F)
+![Tests](https://img.shields.io/badge/tests-18%20passing-2EA44F)
 
 <img src=".github/readme/game.png" alt="The game screen after a 3 Agents win: three green reels, a +50 coins banner, the spin log and stats" width="900" />
 
@@ -95,16 +95,16 @@ The three symbols carry the brief's colours, plus an icon and a label so colour 
 | **Token**  | Blue   | Gem           |
 | **Prompt** | Pink   | Speech bubble |
 
-| Combination                          | Brief's equivalent      |   Pays | Net |
-| ------------------------------------ | ----------------------- | -----: | --: |
-| 3 Agents                             | 3 Greens                | **50** | +40 |
-| 3 Tokens                             | 3 Blues                 | **30** | +20 |
-| 3 Prompts                            |                         | **30** | +20 |
-| 2 Agents + 1 Token                   | 2 Greens + 1 Blue       | **20** | +10 |
-| 2 Agents + 1 Prompt                  |                         | **15** |  +5 |
-| Anything else, including one of each | 1 Green, 1 Blue, 1 Pink |  **0** | −10 |
+| Combination                          | Brief's equivalent      |   Pays | Net |  Chance |
+| ------------------------------------ | ----------------------- | -----: | --: | ------: |
+| 3 Agents                             | 3 Greens                | **50** | +40 | 1 in 27 |
+| 3 Tokens                             | 3 Blues                 | **30** | +20 | 1 in 27 |
+| 3 Prompts                            |                         | **30** | +20 | 1 in 27 |
+| 2 Agents + 1 Token                   | 2 Greens + 1 Blue       | **20** | +10 |  1 in 9 |
+| 2 Agents + 1 Prompt                  |                         | **15** |  +5 |  1 in 9 |
+| Anything else, including one of each | 1 Green, 1 Blue, 1 Pink |  **0** | −10 |  2 in 3 |
 
-Every rule from the brief is implemented exactly. The two blank rows in the middle column are rules this game adds. Every match pays more than the 10-coin cost, so every match is a real win.
+Every rule from the brief is implemented exactly. The two blank rows in the middle column are rules this game adds. Every match pays more than the 10-coin cost, so every match is a real win. The paytable in the app shows the same chances, worked out by the engine.
 
 ---
 
@@ -134,13 +134,15 @@ Every rule from the brief is implemented exactly. The two blank rows in the midd
 | Feature        | Details                                                                                                                                                                                                                                         |
 | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Auto-spin**  | Choose 5, 10 or 25 spins and an optional stop-loss before it starts. It stops on any win of 30 or more, on Game Over, or when you can't afford the next spin, and you can stop it at any time. It finishes the spin in progress before stopping |
-| **Animations** | Reels stop left to right, winning tiles light up, and the matching paytable row highlights. All motion turns off under the OS **reduced motion** setting                                                                                        |
-| **Sound**      | Tones generated with the Web Audio API, so there are no audio files. A click per reel, a chime on wins and an extra note for 3 Agents. Losses are silent. Toggle it in the top bar                                                              |
+| **Animations** | Reels stop left to right, winning tiles light up, and the matching paytable row highlights. 3 Agents is a **jackpot**: each reel pops and bursts with light in turn. All motion turns off under the OS **reduced motion** setting               |
+| **Sound**      | Tones generated with the Web Audio API, so there are no audio files. A click per reel, a chime on wins and a longer fanfare for the jackpot. Losses are silent. Toggle it in the top bar                                                        |
 
 ### Beyond the brief
 
 - **Players and a leaderboard**: a player gate, the top 10 by best balance, and all-time stats for each player.
 - **Spin log**: every spin in the session, newest first, with its symbols and net result.
+- **Balance chart**: Game Over charts the balance across the game, with the best point marked. Hover to see any spin.
+- **Odds in the paytable**: each combination shows how often it hits, from the engine's exact odds.
 - **Crash recovery**: if the app closes mid-game without quitting cleanly, you're offered your unfinished game on the next launch. It's rebuilt from the saved spins.
 - **Saves that never block play**: spins are saved in the background, in order, with retries. If saving fails you can keep playing, and a **Retry** link appears.
 - **Accessibility**: real buttons and keyboard support, focus trapped in dialogs, results announced to screen readers, and the reduced-motion setting respected.
@@ -152,15 +154,15 @@ Every rule from the brief is implemented exactly. The two blank rows in the midd
 <table>
   <tr>
     <td width="50%"><img src=".github/readme/auto-spin.png" alt="Auto-spin setup: choose 5, 10 or 25 spins and an optional stop-loss" /></td>
-    <td width="50%"><img src=".github/readme/game-over.png" alt="Game Over panel with the session summary, top 3 players and Restart Game" /></td>
+    <td width="50%"><img src=".github/readme/game-over.png" alt="Game Over panel with the session summary, a balance chart, the top 3 players and Restart Game" /></td>
   </tr>
   <tr>
     <td align="center"><sub><b>Auto-spin</b>: pick the count and an optional stop-loss up front</sub></td>
-    <td align="center"><sub><b>Game Over</b>: session summary, top scores, Restart Game</sub></td>
+    <td align="center"><sub><b>Game Over</b>: session summary, balance chart, top scores, Restart Game</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src=".github/readme/leaderboard.png" alt="Leaderboard: the top 10 players by best balance, with the current player highlighted" /></td>
-    <td width="50%"><img src=".github/readme/mobile.png" alt="Phone layout: the game screen, the paytable sheet and Game Over" /></td>
+    <td width="50%"><img src=".github/readme/mobile.png" alt="Phone layout: a jackpot, the paytable sheet with odds, and Game Over" /></td>
   </tr>
   <tr>
     <td align="center"><sub><b>Leaderboard</b>: top 10 by best balance, your row highlighted</sub></td>
@@ -414,11 +416,11 @@ Agents, Tokens and Prompts give the game a theme that suits an AI company, down 
 yarn test
 ```
 
-| Suite                                  | Runs on                           | Tests | Covers                                                                                                                                    |
-| -------------------------------------- | --------------------------------- | ----: | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `engine/payout.test.ts`                | Node                              |     5 | All 27 results against the paytable, the brief's examples, win / break-even / loss judged by net, exact odds, mapping randomness to reels |
-| `engine/reducer.test.ts`               | Node                              |     5 | Cost before and payout after, no double spin, Game Over below 10 coins, restart, resume equal to replay                                   |
-| `db/repositories/repositories.test.ts` | Electron's Node, in-memory SQLite |     6 | Unique players, spin transactions and stats, rollback, one open game, crash cleanup, close on quit                                        |
+| Suite                                  | Runs on                           | Tests | Covers                                                                                                                                                                       |
+| -------------------------------------- | --------------------------------- | ----: | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `engine/payout.test.ts`                | Node                              |     7 | All 27 results against the paytable, the brief's examples, win / break-even / loss judged by net, exact odds and each row's chance, the jackpot, mapping randomness to reels |
+| `engine/reducer.test.ts`               | Node                              |     5 | Cost before and payout after, no double spin, Game Over below 10 coins, balance history, restart, resume equal to replay                                                     |
+| `db/repositories/repositories.test.ts` | Electron's Node, in-memory SQLite |     6 | Unique players, spin transactions and stats, rollback, one open game, crash cleanup, close on quit                                                                           |
 
 The database tests run on **Electron's Node** (`ELECTRON_RUN_AS_NODE=1`). `better-sqlite3` is compiled for Electron, so this tests exactly the binary the app uses.
 
@@ -453,16 +455,17 @@ The brief says the starter "may have some minor issues". These were found and fi
 
 ## Reading the commit history
 
-The history tells the story in order. Each commit is one logical change and passes the typecheck on its own.
+The history tells the story in order. Each commit is one logical change. Every commit from the typed IPC fix onward passes the typecheck on its own; the starter as provided did not.
 
-| Phase                | Commits                                                      | What happens                                                     |
-| -------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------- |
-| **1. Starter**       | `Initial commit`                                             | The project as provided                                          |
-| **2. Starter fixes** | `fix(renderer)` … `fix(db): enforce unique player names`     | The problems listed above                                        |
-| **3. Engine**        | `chore(config)` … `feat(scripts): add a paytable simulation` | Rules, paytable, randomness, odds, reducer                       |
-| **4. Data layer**    | `refactor(main)` … `feat(main): end any game in progress`    | Module split, migrations, game lifecycle, validation, save queue |
-| **5. Interface**     | `feat(ui)` … `feat(app): compose the game screen`            | Design tokens, components, layout                                |
-| **6. Polish**        | `fix(ui)`                                                    | Cross-platform icons, copy, mobile viewport                      |
+| Phase                | Commits                                                        | What happens                                                     |
+| -------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------- |
+| **1. Starter**       | `Initial commit`                                               | The project as provided                                          |
+| **2. Starter fixes** | `fix(renderer)` … `fix(db): enforce unique player names`       | The problems listed above                                        |
+| **3. Engine**        | `chore(config)` … `feat(scripts): add a paytable simulation`   | Rules, paytable, randomness, odds, reducer                       |
+| **4. Data layer**    | `refactor(main)` … `feat(main): end any game in progress`      | Module split, migrations, game lifecycle, validation, save queue |
+| **5. Interface**     | `feat(ui)` … `feat(app): compose the game screen`              | Design tokens, components, layout                                |
+| **6. Polish**        | `fix(ui)`                                                      | Cross-platform icons, copy, mobile viewport                      |
+| **7. Extras**        | `feat(paytable)` … `feat(slot-machine): celebrate the jackpot` | Odds in the paytable, the balance chart, the jackpot moment      |
 
 ```bash
 git log --oneline --reverse
