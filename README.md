@@ -11,7 +11,7 @@ and the leaderboard remembers your best game.
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-better--sqlite3-003B57?logo=sqlite&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-18%20passing-2EA44F)
+![Tests](https://img.shields.io/badge/tests-22%20passing-2EA44F)
 
 <img src=".github/readme/game.png" alt="The game screen after a 3 Agents win: three green reels, a +50 coins banner, the spin log and stats" width="900" />
 
@@ -65,23 +65,23 @@ A copy with real game data is included at [`database/slotmachine.db`](database/s
 
 ### Scripts
 
-| Command          | What it does                                                             |
-| ---------------- | ------------------------------------------------------------------------ |
-| `yarn dev`       | Run the app in development, with hot reload                              |
-| `yarn build`     | Typecheck, then build the main, preload and renderer bundles into `out/` |
-| `yarn start`     | Run the built app from `out/`                                            |
-| `yarn test`      | Run every test: renderer on Node, main process on Electron's Node        |
-| `yarn typecheck` | TypeScript strict check for the main and renderer projects               |
-| `yarn lint`      | ESLint                                                                   |
-| `yarn simulate`  | Play 20,000 seeded games and print the paytable's odds                   |
-| `yarn db:export` | Copy the live database into `database/slotmachine.db`                    |
+| Command          | What it does                                                              |
+| ---------------- | ------------------------------------------------------------------------- |
+| `yarn dev`       | Run the app in development, with hot reload                               |
+| `yarn build`     | Typecheck, then build the main, preload and renderer bundles into `out/`  |
+| `yarn start`     | Run the built app from `out/`                                             |
+| `yarn test`      | Run every test: renderer on Node, main process on Electron's Node         |
+| `yarn typecheck` | TypeScript strict check for the main and renderer projects                |
+| `yarn lint`      | ESLint                                                                    |
+| `yarn simulate`  | Play 20,000 seeded games and print the paytable's odds (`--lines 3` or 5) |
+| `yarn db:export` | Copy the live database into `database/slotmachine.db`                     |
 
 ---
 
 ## How to play
 
 1. **Enter a name**, or pick a saved player. Your scores are saved under that name.
-2. **Press Spin.** Each spin costs **10 coins**, and you start with **100**.
+2. **Press Spin.** Each spin costs **10 coins** a line, and you start with **100**. Play 1 line by default, or pick 3 or 5 from the **lines** button.
 3. **Match symbols** to win coins. Order doesn't matter.
 4. When you can't afford a spin, it's **Game Over**. Press **Restart Game** to start again with 100 coins.
 
@@ -105,6 +105,18 @@ The three symbols carry the brief's colours, plus an icon and a label so colour 
 | Anything else, including one of each | 1 Green, 1 Blue, 1 Pink |  **0** | −10 |  2 in 3 |
 
 Every rule from the brief is implemented exactly. The two blank rows in the middle column are rules this game adds. Every match pays more than the 10-coin cost, so every match is a real win. The paytable in the app shows the same chances, worked out by the engine.
+
+### Lines
+
+At 1 line the game is exactly the brief's: only the middle row pays. 3 lines add the top and bottom rows, and 5 add both diagonals. Each line costs 10 coins and is scored against the same paytable on its own, so every line count returns the same 79.6%. More lines change the feel, not the value:
+
+| Lines | Cost | Pays something | Comes out ahead | Median game |
+| ----: | ---: | -------------: | --------------: | ----------: |
+|     1 |   10 |          33.3% |           33.3% |    33 spins |
+|     3 |   30 |          70.4% |           28.4% |    14 spins |
+|     5 |   50 |          83.3% |           27.7% |     9 spins |
+
+With more lines a spin often pays something and still loses. The game says so: amber is kept for spins that came out ahead, a line that paid on a losing spin is outlined in white, and the banner reads "2 Agents + 1 Prompt paid 15. −15 coins overall." When coins run short the game steps down to the most lines you can afford, and Game Over still means fewer than 10 coins.
 
 ---
 
@@ -143,6 +155,7 @@ Every rule from the brief is implemented exactly. The two blank rows in the midd
 - **Spin log**: every spin in the session, newest first, with its symbols and net result.
 - **Balance chart**: Game Over charts the balance across the game, with the best point marked. Hover to see any spin.
 - **Odds in the paytable**: each combination shows how often it hits, from the engine's exact odds.
+- **Paylines**: play 1, 3 or 5 lines at 10 coins each. See [Lines](#lines).
 - **Crash recovery**: if the app closes mid-game without quitting cleanly, you're offered your unfinished game on the next launch. It's rebuilt from the saved spins.
 - **Saves that never block play**: spins are saved in the background, in order, with retries. If saving fails you can keep playing, and a **Retry** link appears.
 - **Accessibility**: real buttons and keyboard support, focus trapped in dialogs, results announced to screen readers, and the reduced-motion setting respected.
@@ -171,7 +184,7 @@ Every rule from the brief is implemented exactly. The two blank rows in the midd
 </table>
 
 > **Every UI state at once.** While `yarn dev` runs, open DevTools (F12) and run `location.hash = '#preview'; location.reload()`.
-> A development-only state preview renders all 29 states from fixture data: loading, empty, error, spinning, every result, auto-spin and Game Over.
+> A development-only state preview renders all 33 states from fixture data: loading, empty, error, spinning, every result, 3 and 5 lines, auto-spin and Game Over.
 > It isn't reachable in a production build.
 
 ---
@@ -254,7 +267,7 @@ stateDiagram-v2
   idle --> idle: RESTARTED
 ```
 
-1. **The result is decided when the spin starts.** `SPIN_STARTED` draws the three symbols, works out the payout, and takes the 10-coin cost straight away. That's the brief's "deduct before each spin".
+1. **The result is decided when the spin starts.** `SPIN_STARTED` draws the symbols, works out the payout, and takes the cost (10 coins a line) straight away. That's the brief's "deduct before each spin".
 2. **The reels only reveal it.** The animation can't change the outcome, and a second spin is ignored while one is in progress.
 3. **The payout lands when the last reel stops.** `SPIN_SETTLED` adds the winnings, records the spin in the spin log, and moves to `gameOver` if fewer than 10 coins remain.
 
@@ -262,16 +275,16 @@ The reducer is pure, so the whole game can be replayed from a list of results. C
 
 ### Randomness and odds
 
-Each reel picks a symbol independently with equal weights, using `crypto.getRandomValues`. Tests and the simulation use a seeded generator (mulberry32) instead, so their results repeat exactly.
+Each reel picks a symbol independently with equal weights, using `crypto.getRandomValues`. Every spin draws all three rows, middle row first; at 1 line only the middle row is scored. Tests and the simulation use a seeded generator (mulberry32) instead, so their results repeat exactly.
 
-There are only 27 possible results, so the odds are exact rather than estimated:
+There are only 27 possible results on a line, so the odds are exact rather than estimated. For 3 and 5 lines the engine checks all 19,683 grids. At 1 line:
 
 | Measure                                            | Value                                               |
 | -------------------------------------------------- | --------------------------------------------------- |
 | Return to player                                   | **79.6%**, or 215 coins back for every 270 spent    |
 | Spins that pay something                           | **33.3%** (9 of 27)                                 |
 | Spins that come out ahead                          | **33.3%** (9 of 27): every payout beats the cost    |
-| Median game length (`yarn simulate`, 20,000 games) | **34 spins**, with the middle 80% between 15 and 98 |
+| Median game length (`yarn simulate`, 20,000 games) | **33 spins**, with the middle 80% between 15 and 97 |
 | Median best balance in a game                      | **120 coins**                                       |
 
 A win is judged on the **net**, not the payout. No rule pays 10 or less, because getting your 10 coins back, or 5 of them, would look like a win without being one. An earlier version paid 10 for 2 Tokens + 1 Agent: it made 44% of spins "match" and stretched the median game to 56 spins, with 1 game in 10 lasting more than 236. Removing it brought the game to the numbers above.
@@ -282,7 +295,7 @@ A win is judged on the **net**, not the payout. No rule pays 10 or less, because
 
 ### Schema
 
-The starter's three tables are kept as they were. Migration 2 adds a unique index on player names and two lookup indexes.
+The starter's three tables are kept as they were. Migration 2 adds a unique index on player names and two lookup indexes. Migration 3 adds a nullable `grid` column to `spins` for all three rows; `symbols` stays the middle row, and the bet shows how many lines were played (10, 30 or 50).
 
 ```mermaid
 erDiagram
@@ -310,6 +323,7 @@ erDiagram
     text symbols
     int bet_amount
     int win_amount
+    text grid
   }
 ```
 
@@ -354,7 +368,7 @@ Each rule is data, such as `{ agent: 2, token: 1 }`, and the evaluator compares 
 <details open>
 <summary><b>Equal reel weights and a 79.6% return</b></summary>
 
-Equal weights give 27 equally likely results, so the odds can be calculated exactly and a reviewer can check them by hand. The paytable was tuned so a game lasts about 34 spins: long enough to enjoy, short enough to reach Game Over in a few minutes. Rather than weighting the reels to make matches rarer, the break-even rule was removed. That kept every rule from the brief as written and kept the odds easy to check. The trade-off is that weighted reels could allow rarer, bigger jackpots, but the odds would be harder to reason about.
+Equal weights give 27 equally likely results, so the odds can be calculated exactly and a reviewer can check them by hand. The paytable was tuned so a game lasts about 33 spins: long enough to enjoy, short enough to reach Game Over in a few minutes. Rather than weighting the reels to make matches rarer, the break-even rule was removed. That kept every rule from the brief as written and kept the odds easy to check. The trade-off is that weighted reels could allow rarer, bigger jackpots, but the odds would be harder to reason about.
 
 </details>
 
@@ -416,11 +430,11 @@ Agents, Tokens and Prompts give the game a theme that suits an AI company, down 
 yarn test
 ```
 
-| Suite                                  | Runs on                           | Tests | Covers                                                                                                                                                                       |
-| -------------------------------------- | --------------------------------- | ----: | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `engine/payout.test.ts`                | Node                              |     7 | All 27 results against the paytable, the brief's examples, win / break-even / loss judged by net, exact odds and each row's chance, the jackpot, mapping randomness to reels |
-| `engine/reducer.test.ts`               | Node                              |     5 | Cost before and payout after, no double spin, Game Over below 10 coins, balance history, restart, resume equal to replay                                                     |
-| `db/repositories/repositories.test.ts` | Electron's Node, in-memory SQLite |     6 | Unique players, spin transactions and stats, rollback, one open game, crash cleanup, close on quit                                                                           |
+| Suite                                  | Runs on                           | Tests | Covers                                                                                                                                                                                                                  |
+| -------------------------------------- | --------------------------------- | ----: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `engine/payout.test.ts`                | Node                              |     9 | All 27 results against the paytable, the brief's examples, win / break-even / loss judged by net, exact odds and each row's chance, the jackpot, mapping randomness to reels, scoring each line, odds for 3 and 5 lines |
+| `engine/reducer.test.ts`               | Node                              |     6 | Cost before and payout after, no double spin, Game Over below 10 coins, balance history, restart, resume equal to replay, fewer lines when coins run short                                                              |
+| `db/repositories/repositories.test.ts` | Electron's Node, in-memory SQLite |     7 | Unique players, spin transactions and stats, rollback, one open game, crash cleanup, close on quit, a 3-line spin's grid saved and read back                                                                            |
 
 The database tests run on **Electron's Node** (`ELECTRON_RUN_AS_NODE=1`). `better-sqlite3` is compiled for Electron, so this tests exactly the binary the app uses.
 
@@ -449,6 +463,7 @@ The brief says the starter "may have some minor issues". These were found and fi
 | **`better-sqlite3` version error after `yarn add` or `yarn remove`.** Yarn rebuilds native modules for your system Node, not for Electron, and the app then fails with `NODE_MODULE_VERSION` | Run `yarn postinstall` to rebuild it for Electron                                    |
 | **Unsaved spins can be lost** if the app crashes while saving is failing                                                                                                                     | The footer warns you as soon as saving fails                                         |
 | **Long names are shortened** in narrow layouts, such as the leaderboard on a phone                                                                                                           | Names are capped at 24 characters; the desktop leaderboard has room for most of them |
+| **The spin log shows only the middle row** at 3 or 5 lines, so a row can read "2 lines" beside symbols that don't match                                                                      | The label counts the lines that paid; the reels show the whole grid                  |
 | **Packaged builds weren't tested**                                                                                                                                                           | Use `yarn dev`, or `yarn build && yarn start`                                        |
 
 ---
@@ -466,6 +481,7 @@ The history tells the story in order. Each commit is one logical change. Every c
 | **5. Interface**     | `feat(ui)` … `feat(app): compose the game screen`              | Design tokens, components, layout                                |
 | **6. Polish**        | `fix(ui)`                                                      | Cross-platform icons, copy, mobile viewport                      |
 | **7. Extras**        | `feat(paytable)` … `feat(slot-machine): celebrate the jackpot` | Odds in the paytable, the balance chart, the jackpot moment      |
+| **8. Paylines**      | `feat(engine)` … `docs: document paylines`                     | Line scoring, the grid column, three rows and the lines picker   |
 
 ```bash
 git log --oneline --reverse
