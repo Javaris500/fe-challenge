@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { SpinResult } from '@shared/game'
+import { LINE_OPTIONS, LINE_PRICES, SPIN_COST, type SpinResult } from '@shared/game'
 import { evaluateLines, evaluateSpin } from './payout'
 import {
   canSpin,
@@ -9,6 +9,8 @@ import {
   type GameAction,
   type GameState
 } from './reducer'
+import { createSeededRandom } from './rng'
+import { createSpin } from './spin'
 
 const JACKPOT = evaluateSpin(['agent', 'agent', 'agent']) // pays 50
 const MISS = evaluateSpin(['agent', 'token', 'prompt']) // pays 0
@@ -75,5 +77,33 @@ describe('gameReducer', () => {
       spins: [MISS, JACKPOT]
     })
     expect(resumed).toEqual(run(started, ...spin(MISS), ...spin(JACKPOT)))
+  })
+
+  // Invariants: true after any sequence of actions, in any order
+  it('never creates or loses coins, whatever the player does', () => {
+    const random = createSeededRandom(42)
+    const pickAction = (state: GameState): GameAction => {
+      const roll = random()
+      if (roll < 0.15) return { type: 'LINES_SET', lines: LINE_OPTIONS[Math.floor(random() * 3)] }
+      if (roll < 0.55) return { type: 'SPIN_STARTED', result: createSpin(random, state.lines) }
+      if (roll < 0.95) return { type: 'SPIN_SETTLED' }
+      return { type: 'RESTARTED', startedAt: 0 }
+    }
+
+    for (let game = 0; game < 200; game++) {
+      let state = started
+      for (let step = 0; step < 100; step++) {
+        state = gameReducer(state, pickAction(state))
+        const nets = state.runLog.reduce((sum, entry) => sum + entry.net, 0)
+        const held = state.pendingResult?.bet ?? 0
+        expect(state.credits).toBeGreaterThanOrEqual(0)
+        expect(state.credits + held).toBe(state.startingCredits + nets)
+        if (state.phase !== 'spinning') {
+          expect(state.phase === 'gameOver').toBe(state.credits < SPIN_COST)
+        }
+        if (state.phase === 'idle')
+          expect(LINE_PRICES[state.lines]).toBeLessThanOrEqual(state.credits)
+      }
+    }
   })
 })
