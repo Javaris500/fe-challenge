@@ -1,6 +1,5 @@
 import { ipcMain } from 'electron'
 import { IPC_CHANNELS } from '@shared/api'
-import type { Reels } from '@shared/game'
 import { getDatabase } from '../db/connection'
 import { endGame, getOpenGame, startGame } from '../db/repositories/games'
 import {
@@ -10,36 +9,49 @@ import {
   listPlayers
 } from '../db/repositories/players'
 import { recordSpin } from '../db/repositories/spins'
+import * as valid from './validate'
 
 /**
- * Wire each IPC channel to its repository call. Handlers stay thin: all SQL
- * lives in db/repositories.
+ * Wire each IPC channel to its repository call. Handlers stay thin: they
+ * check their arguments, then call a repository, which holds all the SQL.
  */
 export function registerIpcHandlers(): void {
-  ipcMain.handle(IPC_CHANNELS.getOrCreatePlayer, (_, name: string) =>
-    getOrCreatePlayer(getDatabase(), name)
+  ipcMain.handle(IPC_CHANNELS.getOrCreatePlayer, (_, name: unknown) =>
+    getOrCreatePlayer(getDatabase(), valid.playerName(name))
   )
 
   ipcMain.handle(IPC_CHANNELS.listPlayers, () => listPlayers(getDatabase()))
 
-  ipcMain.handle(IPC_CHANNELS.getPlayerStats, (_, playerId: number) =>
-    getPlayerStats(getDatabase(), playerId)
+  ipcMain.handle(IPC_CHANNELS.getPlayerStats, (_, playerId: unknown) =>
+    getPlayerStats(getDatabase(), valid.id(playerId, 'Player id'))
   )
 
-  ipcMain.handle(IPC_CHANNELS.startGame, (_, playerId: number, startingBalance: number) =>
-    startGame(getDatabase(), playerId, startingBalance)
+  ipcMain.handle(IPC_CHANNELS.startGame, (_, playerId: unknown, startingBalance: unknown) =>
+    startGame(
+      getDatabase(),
+      valid.id(playerId, 'Player id'),
+      valid.credits(startingBalance, 'Starting balance')
+    )
   )
 
-  ipcMain.handle(IPC_CHANNELS.endGame, (_, gameId: number) => endGame(getDatabase(), gameId))
+  ipcMain.handle(IPC_CHANNELS.endGame, (_, gameId: unknown) =>
+    endGame(getDatabase(), valid.id(gameId, 'Game id'))
+  )
 
-  ipcMain.handle(IPC_CHANNELS.getOpenGame, (_, playerId: number) =>
-    getOpenGame(getDatabase(), playerId)
+  ipcMain.handle(IPC_CHANNELS.getOpenGame, (_, playerId: unknown) =>
+    getOpenGame(getDatabase(), valid.id(playerId, 'Player id'))
   )
 
   ipcMain.handle(
     IPC_CHANNELS.recordSpin,
-    (_, gameId: number, reels: Reels, bet: number, payout: number) =>
-      recordSpin(getDatabase(), gameId, reels, bet, payout)
+    (_, gameId: unknown, reels: unknown, bet: unknown, payout: unknown) =>
+      recordSpin(
+        getDatabase(),
+        valid.id(gameId, 'Game id'),
+        valid.reels(reels),
+        valid.bet(bet),
+        valid.credits(payout, 'Payout')
+      )
   )
 
   ipcMain.handle(IPC_CHANNELS.getLeaderboard, () => getLeaderboard(getDatabase()))
