@@ -71,10 +71,14 @@ app.whenReady().then(() => {
 // explicitly with Cmd + Q.
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
-    // Close database connection before quitting
-    closeDatabase()
     app.quit()
   }
+})
+
+// Close the database on every quit path (including Cmd+Q on macOS), so SQLite
+// checkpoints the WAL file back into slotmachine.db.
+app.on('will-quit', () => {
+  closeDatabase()
 })
 
 // In this file you can include the rest of your app's specific main process
