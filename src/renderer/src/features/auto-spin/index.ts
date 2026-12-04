@@ -1,0 +1,5 @@
+export { AutoSpinControl } from './components/AutoSpinControl/AutoSpinControl'
+export type { AutoSpinControlProps } from './components/AutoSpinControl/AutoSpinControl'
+export { describeAutoStop } from './autoSpinCopy'
+export type { AutoSpin } from './hooks/useAutoSpin'
+export type { AutoSpinCount, AutoSpinStopReason } from './autoSpin'

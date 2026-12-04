@@ -1,0 +1,6 @@
+export { PlayerGate } from './components/PlayerGate/PlayerGate'
+export type { PlayerGateProps } from './components/PlayerGate/PlayerGate'
+export { usePlayers } from './hooks/usePlayers'
+export type { PlayersData } from './hooks/usePlayers'
+export { usePlayerGate } from './hooks/usePlayerGate'
+export type { PlayerGateController, GateStep } from './hooks/usePlayerGate'
