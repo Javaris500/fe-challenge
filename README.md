@@ -343,7 +343,7 @@ erDiagram
 
 ### The included database
 
-[`database/slotmachine.db`](database/slotmachine.db) is a copy of real play. It holds 18 games and 296 spins. Spins from before lines existed have no `grid`, and a few 3- and 5-line spins were played when lines cost 10 each, so their bets are 30 and 50; the app reads both. Open it with any SQLite viewer, or regenerate it from your own games:
+[`database/slotmachine.db`](database/slotmachine.db) is a copy of real play: 18 games and 324 spins, at 1, 3 and 5 lines. Spins from before lines existed have no `grid`.
 
 ```bash
 yarn db:export   # safe while the app is running: uses SQLite's online backup
