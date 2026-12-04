@@ -63,7 +63,8 @@ function toView({ phase, result, bet, note }: ResultBannerProps): View {
     tone: result.outcome === 'win' ? 'win' : result.outcome === 'loss' ? 'muted' : 'neutral',
     tag: copy.tag,
     lead: copy.lead,
-    amount: extras ? `${copy.amount} ${extras}` : copy.amount,
+    // A middle dot keeps the result and the note reading as two messages
+    amount: extras ? `${copy.amount} · ${extras}` : copy.amount,
     netChip: copy.netChip,
     live: extras ? `${copy.live} ${extras}` : copy.live
   }
