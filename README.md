@@ -11,7 +11,7 @@ and the leaderboard remembers your best game.
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-better--sqlite3-003B57?logo=sqlite&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-22%20passing-2EA44F)
+![Tests](https://img.shields.io/badge/tests-23%20passing-2EA44F)
 
 <img src=".github/readme/game.png" alt="The game screen after a 3 Agents win: three green reels, a +50 coins banner, the spin log and stats" width="900" />
 
@@ -108,13 +108,13 @@ Every rule from the brief is implemented exactly. The two blank rows in the midd
 
 ### Lines
 
-At 1 line the game is exactly the brief's: only the middle row pays. 3 lines add the top and bottom rows, and 5 add both diagonals. Each line is scored against the same paytable on its own, but extra lines cost a bit more than 10 coins each, so more lines pay more often and return less:
+At 1 line the game is exactly the brief's: only the middle row pays. 3 lines add the top and bottom rows, and 5 add both diagonals. Each line is scored against the same paytable on its own, but extra lines cost a bit more than 10 coins each, so more lines pay more often and return less. The swing is the standard deviation of a spin's result (volatility):
 
-| Lines | Cost | Returns | Pays something | Comes out ahead | Median game |
-| ----: | ---: | ------: | -------------: | --------------: | ----------: |
-|     1 |   10 |   74.4% |          31.1% |           31.1% |    29 spins |
-|     3 |   35 |   63.8% |          67.3% |           21.1% |     9 spins |
-|     5 |   60 |   62.0% |          81.4% |           17.4% |     6 spins |
+| Lines | Cost | Returns | Pays something | Comes out ahead | Swing per spin | Median game |
+| ----: | ---: | ------: | -------------: | --------------: | -------------: | ----------: |
+|     1 |   10 |   74.4% |          31.1% |           31.1% |          ±12.5 |    29 spins |
+|     3 |   35 |   63.8% |          67.3% |           21.1% |          ±21.6 |     9 spins |
+|     5 |   60 |   62.0% |          81.4% |           17.4% |          ±30.4 |     6 spins |
 
 With more lines a spin often pays something and still loses. The game says so: amber is kept for spins that came out ahead, a line that paid on a losing spin is outlined in white, and the banner reads "2 Agents + 1 Prompt paid 15. −20 coins overall." When coins run short the game steps down to the most lines you can afford, and Game Over still means fewer than 10 coins.
 
@@ -143,11 +143,12 @@ With more lines a spin often pays something and still loses. The game says so: a
 
 ### Bonus features
 
-| Feature        | Details                                                                                                                                                                                                                                         |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Auto-spin**  | Choose 5, 10 or 25 spins and an optional stop-loss before it starts. It stops on any win of 30 or more, on Game Over, or when you can't afford the next spin, and you can stop it at any time. It finishes the spin in progress before stopping |
-| **Animations** | Reels stop left to right, winning tiles light up, and the matching paytable row highlights. 3 Agents is a **jackpot**: each reel pops and bursts with light in turn. All motion turns off under the OS **reduced motion** setting               |
-| **Sound**      | Tones generated with the Web Audio API, so there are no audio files. A click per reel, a chime on wins and a longer fanfare for the jackpot. Losses are silent. Toggle it in the top bar                                                        |
+| Feature        | Details                                                                                                                                                                                                                                              |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Auto-spin**  | Choose 5, 10 or 25 spins and an optional stop-loss before it starts. It stops when any line pays 30 or more, on Game Over, or when you can't afford the next spin, and you can stop it at any time. It finishes the spin in progress before stopping |
+| **Animations** | Reels stop left to right, winning tiles light up, and the matching paytable row highlights. 3 Agents is a **jackpot**: each reel pops and bursts with light in turn. All motion turns off under the OS **reduced motion** setting                    |
+| **More lines** | Play 1, 3 or 5 lines across three rows: the middle row, then the top and bottom rows, then both diagonals. Each line pays on its own; 3 lines cost 35 and 5 cost 60. See [Lines](#lines)                                                             |
+| **Sound**      | Tones generated with the Web Audio API, so there are no audio files. A click per reel, a chime on wins and a longer fanfare for the jackpot. Losses are silent. Toggle it in the top bar                                                             |
 
 ### Beyond the brief
 
@@ -155,7 +156,6 @@ With more lines a spin often pays something and still loses. The game says so: a
 - **Spin log**: every spin in the session, newest first, with its symbols and net result.
 - **Balance chart**: Game Over charts the balance across the game, with the best point marked. Hover to see any spin.
 - **Odds in the paytable**: each combination shows how often it hits, from the engine's exact odds.
-- **Paylines**: play 1, 3 or 5 lines for 10, 35 or 60 coins. See [Lines](#lines).
 - **Crash recovery**: if the app closes mid-game without quitting cleanly, you're offered your unfinished game on the next launch. It's rebuilt from the saved spins.
 - **Saves that never block play**: spins are saved in the background, in order, with retries. If saving fails you can keep playing, and a **Retry** link appears.
 - **Accessibility**: real buttons and keyboard support, focus trapped in dialogs, results announced to screen readers, and the reduced-motion setting respected.
@@ -287,6 +287,8 @@ There are only 27 possible results on a line, each with a known probability, so 
 | Median game length (`yarn simulate`, 20,000 games) | **29 spins**, with the middle 80% between 13 and 74 |
 | Median best balance in a game                      | **110 coins**                                       |
 
+The random source was also checked against this math, outside the test suite: over 1,000,000 spins with the real crypto generator, symbol counts fit the 9 / 10 / 10 weights (chi-square p = 0.56), the observed return was 74.38%, and a win was no more likely right after a win (30.98% against 31.12%). Turning a 32-bit random number into a weighted pick is off by under 1 value in a billion, so no rejection sampling is needed.
+
 A win is judged on the **net**, not the payout. No rule pays 10 or less, because getting your 10 coins back, or 5 of them, would look like a win without being one. An earlier version paid 10 for 2 Tokens + 1 Agent: it made 44% of spins "match" and stretched the median game to 56 spins, with 1 game in 10 lasting more than 236. Removing it brought the game to the numbers above.
 
 ---
@@ -417,7 +419,7 @@ Agents, Tokens and Prompts give the game a theme that suits an AI company, down 
 <details>
 <summary><b>What was left out on purpose</b></summary>
 
-- **More reels or lines** (optional bonus): a fourth reel would mean 81 results and a new paytable, with less clarity for the reviewer.
+- **A fourth reel** (optional bonus): it would mean 81 results and a new paytable, and the brief asks for 3 reels. Extra lines give more ways to win without changing that.
 - **Component and end-to-end tests**: the suite covers the logic most likely to break, the payouts, the state machine and the database, and stays small. Every UI state can be reviewed by eye through `#preview` instead.
 - **Packaging**: the starter's `build:win`, `build:mac` and `build:linux` scripts are unchanged and weren't tested. Run the game with `yarn dev`, or `yarn build && yarn start`.
 </details>
@@ -433,7 +435,7 @@ yarn test
 | Suite                                  | Runs on                           | Tests | Covers                                                                                                                                                                                                                  |
 | -------------------------------------- | --------------------------------- | ----: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `engine/payout.test.ts`                | Node                              |     9 | All 27 results against the paytable, the brief's examples, win / break-even / loss judged by net, exact odds and each row's chance, the jackpot, mapping randomness to reels, scoring each line, odds for 3 and 5 lines |
-| `engine/reducer.test.ts`               | Node                              |     6 | Cost before and payout after, no double spin, Game Over below 10 coins, balance history, restart, resume equal to replay, fewer lines when coins run short                                                              |
+| `engine/reducer.test.ts`               | Node                              |     7 | Cost before and payout after, no double spin, Game Over below 10 coins, balance history, restart, resume equal to replay, fewer lines when coins run short, coins never created or lost under 20,000 random actions     |
 | `db/repositories/repositories.test.ts` | Electron's Node, in-memory SQLite |     7 | Unique players, spin transactions and stats, rollback, one open game, crash cleanup, close on quit, a 3-line spin's grid saved and read back                                                                            |
 
 The database tests run on **Electron's Node** (`ELECTRON_RUN_AS_NODE=1`). `better-sqlite3` is compiled for Electron, so this tests exactly the binary the app uses.
