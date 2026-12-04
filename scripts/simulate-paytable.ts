@@ -66,7 +66,8 @@ console.log(
   `  Return to player   ${pct(odds.returnToPlayer)}  (${odds.expectedPayout.toFixed(3)} credits per ${LINE_PRICES[lines]}-credit spin)`
 )
 console.log(`  Pays something     ${pct(odds.hitRate)} of spins`)
-console.log(`  Comes out ahead    ${pct(odds.winRate)} of spins\n`)
+console.log(`  Comes out ahead    ${pct(odds.winRate)} of spins`)
+console.log(`  Volatility         ±${odds.stdDev.toFixed(1)} credits per spin (std dev)\n`)
 console.log('Game length (spins until Game Over)')
 console.log(`  Median ${percentile(lengths, 0.5)} · mean ${mean.toFixed(1)}`)
 console.log(

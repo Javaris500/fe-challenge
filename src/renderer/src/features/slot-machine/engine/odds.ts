@@ -19,6 +19,12 @@ export interface PaytableOdds {
   hitRate: number
   /** Chance that a spin comes out ahead */
   winRate: number
+  /** Volatility: the standard deviation of a spin's payout, in credits */
+  stdDev: number
+}
+
+function spread(expected: number, expectedSquare: number): number {
+  return Math.sqrt(Math.max(0, expectedSquare - expected ** 2))
 }
 
 type Visit = (reels: Reels, probability: number) => void
@@ -42,17 +48,25 @@ export function calculateOdds(
   bet: number = SPIN_COST
 ): PaytableOdds {
   let expectedPayout = 0
+  let expectedSquare = 0
   let hitRate = 0
   let winRate = 0
 
   forEachResult(weights, (reels, probability) => {
     const payout = calculatePayout(reels, paytable)
     expectedPayout += probability * payout
+    expectedSquare += probability * payout ** 2
     if (payout > 0) hitRate += probability
     if (payout > bet) winRate += probability
   })
 
-  return { expectedPayout, returnToPlayer: expectedPayout / bet, hitRate, winRate }
+  return {
+    expectedPayout,
+    returnToPlayer: expectedPayout / bet,
+    hitRate,
+    winRate,
+    stdDev: spread(expectedPayout, expectedSquare)
+  }
 }
 
 /** The chance of each paytable row hitting on one spin, keyed by rule id */
@@ -84,6 +98,7 @@ export function calculateLineOdds(
   const bet = LINE_PRICES[lines]
   const cells = 9
   let expectedPayout = 0
+  let expectedSquare = 0
   let hitRate = 0
   let winRate = 0
 
@@ -98,9 +113,16 @@ export function calculateLineOdds(
     const grid = [picked.slice(0, 3), picked.slice(3, 6), picked.slice(6, 9)] as Grid
     const payout = scoreLines(grid, lines, paytable).reduce((sum, w) => sum + w.payout, 0)
     expectedPayout += probability * payout
+    expectedSquare += probability * payout ** 2
     if (payout > 0) hitRate += probability
     if (payout > bet) winRate += probability
   }
 
-  return { expectedPayout, returnToPlayer: expectedPayout / bet, hitRate, winRate }
+  return {
+    expectedPayout,
+    returnToPlayer: expectedPayout / bet,
+    hitRate,
+    winRate,
+    stdDev: spread(expectedPayout, expectedSquare)
+  }
 }
