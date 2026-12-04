@@ -1,0 +1,68 @@
+.button {
+  position: relative;
+  overflow: hidden;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+  min-height: var(--size-control-lg);
+  padding: 0 var(--space-6);
+  border: 0;
+  border-radius: var(--radius-xl);
+  background: var(--color-text);
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-wide);
+  box-shadow: var(--shadow-primary);
+  cursor: pointer;
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    box-shadow var(--dur-press) var(--ease-out),
+    opacity var(--dur-hover) var(--ease-out);
+}
+
+.button:hover:not(:disabled) {
+  background: var(--color-white);
+}
+
+.button:active:not(:disabled) {
+  transform: translateY(var(--press-primary));
+  box-shadow: var(--shadow-primary-pressed);
+}
+
+.button:focus-visible {
+  outline-offset: var(--ring-offset-lg);
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: var(--opacity-disabled);
+}
+
+/* Busy, not unavailable: keep full strength while a spin or auto-spin is running. */
+.spinning:disabled,
+.auto:disabled {
+  opacity: 1;
+}
+
+.text {
+  position: relative;
+}
+
+/* Progress fill: spans the whole spin (first reel plus two staggers). */
+.fill {
+  position: absolute;
+  inset: 0;
+  background: var(--color-ink);
+  opacity: var(--opacity-fill);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.spinning .fill {
+  transform: scaleX(1);
+  transition: transform calc(var(--dur-reel-base) + 2 * var(--dur-reel-stagger)) var(--ease-linear);
+}

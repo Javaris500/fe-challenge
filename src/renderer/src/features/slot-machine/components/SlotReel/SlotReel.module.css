@@ -1,0 +1,65 @@
+.window {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius-3xl);
+  background: var(--color-bg);
+}
+
+.strip {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(calc(var(--reel-shift) * -100%));
+  will-change: transform;
+}
+
+/* Each reel runs longer than the one before it, so they stop left to right. */
+.moving {
+  filter: blur(var(--blur-motion));
+  transition: transform calc(var(--dur-reel-base) + var(--reel-index) * var(--dur-reel-stagger))
+    var(--ease-reel);
+}
+
+/* Reduced motion: a short fade replaces the scroll. */
+.fade {
+  animation: fade var(--dur-fade) var(--ease-out);
+}
+
+.flash,
+.ring {
+  position: absolute;
+  inset: var(--space-0-75);
+  border-radius: var(--radius-2xl);
+  pointer-events: none;
+}
+
+/* One-shot tick as the reel lands. */
+.flash {
+  background: var(--color-flash);
+  opacity: 0;
+  animation: flash var(--dur-flash) var(--ease-out);
+}
+
+.ring {
+  transition: box-shadow var(--dur-ring) var(--ease-out);
+}
+
+/* Net-positive spins only. */
+.highlighted .ring {
+  box-shadow: var(--shadow-win);
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes flash {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}

@@ -1,0 +1,28 @@
+.set {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  padding: var(--space-2-5) var(--space-3-5);
+}
+
+/* Payline notches: give a "match" a physical line. */
+.set::before,
+.set::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: var(--size-notch-w);
+  height: var(--size-notch-h);
+  border-radius: var(--radius-xs);
+  background: var(--color-text);
+  transform: translateY(-50%);
+}
+
+.set::before {
+  left: var(--space-1);
+}
+
+.set::after {
+  right: var(--space-1);
+}

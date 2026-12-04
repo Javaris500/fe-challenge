@@ -1,0 +1,115 @@
+.counter {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.balance {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-label);
+  color: var(--color-text-muted);
+}
+
+.value {
+  font-family: var(--font-mono);
+  font-size: var(--text-display);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-none);
+  letter-spacing: var(--tracking-tight);
+}
+
+/* One-shot: the change rises off the balance and fades. */
+.delta {
+  font-family: var(--font-mono);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  color: var(--color-text-muted);
+  opacity: 0;
+  animation: rise var(--dur-delta) var(--ease-out) var(--dur-delta-delay) backwards;
+}
+
+.deltaWin {
+  color: var(--color-win);
+}
+
+.session {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-4);
+  white-space: nowrap;
+}
+
+.session .label {
+  margin-bottom: var(--space-1);
+}
+
+.net {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  height: var(--size-badge);
+  padding: 0 var(--space-2-5);
+  border: var(--border) solid var(--color-line);
+  border-radius: var(--radius-full);
+  font-family: var(--font-mono);
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+}
+
+/* Amber means ahead. The arrow carries the direction without colour. */
+.netUp {
+  border-color: var(--color-win);
+}
+
+.arrow {
+  font-size: var(--text-2xs);
+}
+
+.divider {
+  width: var(--border);
+  background: var(--color-line);
+}
+
+.time {
+  display: flex;
+  align-items: center;
+  height: var(--size-badge);
+  font-family: var(--font-mono);
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+}
+
+@keyframes rise {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(var(--rise));
+  }
+}
+
+/* --bp-narrow */
+@media (max-width: 719.98px) {
+  .counter {
+    padding: 0 var(--space-4);
+  }
+
+  .value {
+    font-size: var(--text-display-sm);
+  }
+
+  .session {
+    gap: var(--space-3);
+  }
+}
