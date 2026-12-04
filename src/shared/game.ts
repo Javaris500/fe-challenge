@@ -7,6 +7,18 @@ export const REEL_COUNT = 3
 
 export type SymbolId = 'agent' | 'token' | 'prompt'
 export type Reels = [SymbolId, SymbolId, SymbolId]
+/** Top, middle and bottom rows, each left to right. The middle row is the classic payline. */
+export type Grid = [Reels, Reels, Reels]
+
+/** Paylines a spin can play. 1 is the brief's single line; each line costs SPIN_COST. */
+export const LINE_OPTIONS = [1, 3, 5] as const
+export type LineCount = (typeof LINE_OPTIONS)[number]
+
+export interface LineWin {
+  lineId: string
+  ruleId: string
+  payout: number
+}
 
 /** setup → idle → spinning → idle … → gameOver */
 export type Phase = 'setup' | 'idle' | 'spinning' | 'gameOver'
@@ -29,23 +41,32 @@ export const SYMBOLS: Record<SymbolId, SymbolDef> = {
 }
 
 export interface SpinResult {
+  /** The middle row */
   reels: Reels
-  /** Always SPIN_COST */
+  /** All three rows; null for spins saved before lines existed */
+  grid: Grid | null
+  lines: LineCount
+  /** SPIN_COST per line */
   bet: number
-  /** 0, 15, 20, 30 or 50 */
+  /** Everything the winning lines paid */
   payout: number
   /** payout − bet */
   net: number
   outcome: Outcome
-  /** Paytable row that hit, e.g. 'three-agent'; 'none' when no row matched */
+  /** The best-paying line's rule, e.g. 'three-agent'; 'none' when nothing paid */
   ruleId: string
+  /** One entry per line that paid */
+  lineWins: LineWin[]
 }
 
 export interface RunLogEntry {
   spinNumber: number
   reels: Reels
+  lines: LineCount
   net: number
   outcome: Outcome
+  ruleId: string
+  linesWon: number
 }
 
 export interface SessionSummary {

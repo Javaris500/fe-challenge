@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { SpinResult } from '@shared/game'
-import { evaluateSpin } from './payout'
+import { evaluateLines, evaluateSpin } from './payout'
 import {
   canSpin,
   gameReducer,
@@ -44,6 +44,16 @@ describe('gameReducer', () => {
     expect(over).toMatchObject({ phase: 'gameOver', credits: 0 })
     expect(selectBalanceHistory(over)).toEqual([100, 90, 80, 70, 60, 50, 40, 30, 20, 10, 0])
     expect(gameReducer(over, { type: 'SPIN_STARTED', result: JACKPOT })).toBe(over)
+  })
+
+  it('charges for every line and steps down to the lines the player can afford', () => {
+    const miss = evaluateLines([MISS.reels, MISS.reels, MISS.reels], 3)
+    const threeLines = run(started, { type: 'LINES_SET', lines: 3 })
+    expect(run(threeLines, ...spin(miss))).toMatchObject({ credits: 70, lines: 3 })
+
+    const short = run(threeLines, ...spin(miss), ...spin(miss), ...spin(miss))
+    expect(short).toMatchObject({ phase: 'idle', credits: 10, lines: 1, linesReducedFrom: 3 })
+    expect(canSpin(short)).toBe(true)
   })
 
   it('restarts to a fresh 100-credit session, but never mid-spin', () => {

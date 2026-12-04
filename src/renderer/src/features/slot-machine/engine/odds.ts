@@ -1,5 +1,5 @@
-import { SPIN_COST, type Reels, type SymbolId } from '@shared/game'
-import { calculatePayout, findRule } from './payout'
+import { SPIN_COST, type Grid, type LineCount, type Reels, type SymbolId } from '@shared/game'
+import { calculatePayout, findRule, scoreLines } from './payout'
 import { PAYTABLE, type PaytableRule } from './paytable'
 import { REEL_WEIGHTS, type ReelWeights } from './reels'
 
@@ -59,4 +59,41 @@ export function calculateRuleChances(
     if (rule) chances[rule.id] += probability
   })
   return chances
+}
+
+/**
+ * Exact odds for a spin of 1, 3 or 5 lines, over every possible grid (3^9 of
+ * them). Return per line is the same at any line count; what changes is how
+ * often a spin pays something.
+ */
+export function calculateLineOdds(
+  lines: LineCount,
+  paytable: readonly PaytableRule[] = PAYTABLE,
+  weights: ReelWeights = REEL_WEIGHTS
+): PaytableOdds {
+  const symbols = Object.keys(weights) as SymbolId[]
+  const total = symbols.reduce((sum, s) => sum + weights[s], 0)
+  const k = symbols.length
+  const bet = lines * SPIN_COST
+  const cells = 9
+  let expectedPayout = 0
+  let hitRate = 0
+  let winRate = 0
+
+  for (let n = 0; n < k ** cells; n++) {
+    const picked: SymbolId[] = []
+    let probability = 1
+    for (let c = 0, rest = n; c < cells; c++, rest = Math.floor(rest / k)) {
+      const symbol = symbols[rest % k]
+      picked.push(symbol)
+      probability *= weights[symbol] / total
+    }
+    const grid = [picked.slice(0, 3), picked.slice(3, 6), picked.slice(6, 9)] as Grid
+    const payout = scoreLines(grid, lines, paytable).reduce((sum, w) => sum + w.payout, 0)
+    expectedPayout += probability * payout
+    if (payout > 0) hitRate += probability
+    if (payout > bet) winRate += probability
+  }
+
+  return { expectedPayout, returnToPlayer: expectedPayout / bet, hitRate, winRate }
 }

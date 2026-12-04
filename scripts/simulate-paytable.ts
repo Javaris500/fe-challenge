@@ -3,12 +3,14 @@
  *
  *   yarn simulate                 # 20,000 games, seed 1
  *   yarn simulate --games 50000 --seed 7
+ *   yarn simulate --lines 5
  *
  * The return % is exact (calculateOdds). Game length depends on the order of
  * wins and losses, so that part has to be simulated.
  */
-import { SPIN_COST, STARTING_CREDITS } from '@shared/game'
+import { LINE_OPTIONS, SPIN_COST, STARTING_CREDITS } from '@shared/game'
 import {
+  calculateLineOdds,
   calculateOdds,
   createSeededRandom,
   createSpin,
@@ -30,6 +32,7 @@ function percentile(sorted: number[], p: number): number {
 
 const games = arg('games', 20_000)
 const seed = arg('seed', 1)
+const lines = LINE_OPTIONS.find((n) => n === arg('lines', 1)) ?? 1
 const random = createSeededRandom(seed)
 
 const lengths: number[] = []
@@ -37,9 +40,10 @@ const peaks: number[] = []
 let capped = 0
 
 for (let g = 0; g < games; g++) {
-  let state = gameReducer(initialGameState, { type: 'SESSION_STARTED', startedAt: 0 })
+  let state = gameReducer(initialGameState, { type: 'LINES_SET', lines })
+  state = gameReducer(state, { type: 'SESSION_STARTED', startedAt: 0 })
   while (state.phase !== 'gameOver' && state.totalSpins < SPIN_CAP) {
-    state = gameReducer(state, { type: 'SPIN_STARTED', result: createSpin(random) })
+    state = gameReducer(state, { type: 'SPIN_STARTED', result: createSpin(random, state.lines) })
     state = gameReducer(state, { type: 'SPIN_SETTLED' })
   }
   if (state.phase !== 'gameOver') capped++
@@ -49,15 +53,17 @@ for (let g = 0; g < games; g++) {
 
 lengths.sort((a, b) => a - b)
 peaks.sort((a, b) => a - b)
-const odds = calculateOdds()
+const odds = lines === 1 ? calculateOdds() : calculateLineOdds(lines)
 const pct = (n: number): string => `${(n * 100).toFixed(1)}%`
 const mean = lengths.reduce((s, n) => s + n, 0) / games
 
 console.log(`Agent Forge paytable — ${games.toLocaleString()} games, seed ${seed}`)
-console.log(`Start ${STARTING_CREDITS} credits, ${SPIN_COST} per spin\n`)
-console.log('Exact odds (all 27 results)')
 console.log(
-  `  Return to player   ${pct(odds.returnToPlayer)}  (${odds.expectedPayout.toFixed(3)} credits per spin)`
+  `Start ${STARTING_CREDITS} credits, ${lines} line(s) at ${SPIN_COST} each, fewer once coins run short\n`
+)
+console.log(`Exact odds (all ${lines === 1 ? 27 : 3 ** 9} results)`)
+console.log(
+  `  Return to player   ${pct(odds.returnToPlayer)}  (${odds.expectedPayout.toFixed(3)} credits per ${lines * SPIN_COST}-credit spin)`
 )
 console.log(`  Pays something     ${pct(odds.hitRate)} of spins`)
 console.log(`  Comes out ahead    ${pct(odds.winRate)} of spins\n`)

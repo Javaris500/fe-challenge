@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import type { Reels, SymbolId } from '@shared/game'
-import { calculateOdds, calculateRuleChances } from './odds'
-import { calculatePayout, evaluateSpin, isJackpot } from './payout'
+import type { Grid, Reels, SymbolId } from '@shared/game'
+import { calculateLineOdds, calculateOdds, calculateRuleChances } from './odds'
+import { calculatePayout, evaluateLines, evaluateSpin, isJackpot } from './payout'
 import { spinReels } from './reels'
 
 const SYMBOL_IDS: SymbolId[] = ['agent', 'token', 'prompt']
@@ -73,5 +73,30 @@ describe('odds', () => {
   it('maps the random source onto the reels', () => {
     const values = [0.1, 0.5, 0.9]
     expect(spinReels(() => values.shift()!)).toEqual(['agent', 'token', 'prompt'])
+  })
+})
+
+describe('lines', () => {
+  // Rows: top 3 Tokens (30), middle 2 Agents + 1 Prompt (15), bottom 2 Agents + 1 Prompt (15).
+  // Both diagonals are 2 Agents + 1 Token (20).
+  const grid: Grid = [
+    ['token', 'token', 'token'],
+    ['agent', 'agent', 'prompt'],
+    ['agent', 'prompt', 'agent']
+  ]
+
+  it('plays the first 1, 3 or 5 lines, each at the spin cost, and adds up what they pay', () => {
+    expect(evaluateLines(grid, 1)).toMatchObject({ bet: 10, payout: 15 })
+    expect(evaluateLines(grid, 3)).toMatchObject({ bet: 30, payout: 60, ruleId: 'three-token' })
+    const five = evaluateLines(grid, 5)
+    expect(five).toMatchObject({ bet: 50, payout: 100, net: 50, outcome: 'win' })
+    expect(five.lineWins).toHaveLength(5)
+    expect(isJackpot(five)).toBe(false)
+  })
+
+  it('keeps the same return per line at any line count', () => {
+    expect(calculateLineOdds(1).hitRate).toBeCloseTo(9 / 27, 10)
+    expect(calculateLineOdds(3).returnToPlayer).toBeCloseTo(215 / 270, 10)
+    expect(calculateLineOdds(5).returnToPlayer).toBeCloseTo(215 / 270, 10)
   })
 })
