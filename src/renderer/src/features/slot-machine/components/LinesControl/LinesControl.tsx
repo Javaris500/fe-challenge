@@ -76,8 +76,8 @@ export function LinesControl({
           ))}
         </ul>
         <p className={styles.note}>
-          Each line pays on its own, so more lines means more ways to win. Extra lines cost a bit
-          more than 10 coins each, so over time they return less.
+          Each line costs 10 coins and pays on its own, so more lines means a bigger bet and more
+          ways to win. Over time they all return the same.
         </p>
       </Popover>
     </div>

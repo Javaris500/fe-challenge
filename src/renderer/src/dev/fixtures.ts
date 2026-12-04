@@ -176,13 +176,13 @@ const LONG_LOG = play(
   Array.from({ length: 200 }, (_, i) => [LOSS, NEAR_MISS, WIN_20, LOSS_2, WIN_30][i % 5])
 )
 const BROKE = play(session(15), [LOSS])
-/** 3 lines: the top row pays 30 and the bottom 15, on a 35-coin bet */
+/** 3 lines: the top row pays 30 and the bottom 15, on a 30-coin bet */
 const TWO_ROWS: Grid = [
   ['token', 'token', 'token'],
   ['agent', 'prompt', 'token'],
   ['prompt', 'agent', 'agent']
 ]
-/** 5 lines: only one diagonal pays (20), on a 60-coin bet */
+/** 5 lines: only one diagonal pays (20), on a 50-coin bet */
 const ONE_DIAGONAL: Grid = [
   ['agent', 'token', 'prompt'],
   ['prompt', 'agent', 'token'],

@@ -96,9 +96,8 @@ export function PaytableDrawer({ open, lastResult, onClose }: PaytableDrawerProp
 
       <h3 className={styles.subhead}>Lines</h3>
       <p className={styles.note}>
-        Play 1, 3 or 5 lines. 1 is the middle row, 3 adds the top and bottom rows, and 5 adds both
-        diagonals. Each line pays on its own, but 3 lines cost {LINE_PRICES[3]} and 5 cost{' '}
-        {LINE_PRICES[5]}, so extra lines return less.
+        Play 1, 3 or 5 lines at {SPIN_COST} coins each. 1 is the middle row, 3 adds the top and
+        bottom rows, and 5 adds both diagonals. Each line pays on its own.
       </p>
       {open && (
         <table className={styles.lines}>

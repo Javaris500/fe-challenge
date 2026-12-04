@@ -84,8 +84,8 @@ export function calculateRuleChances(
 
 /**
  * Exact odds for a spin of 1, 3 or 5 lines, over every possible grid (3^9 of
- * them). Each line pays the same on average, but extra lines cost more, so
- * the return drops as lines go up.
+ * them). Return per line is the same at any line count; what changes is how
+ * often a spin pays something, and how much it swings.
  */
 export function calculateLineOdds(
   lines: LineCount,

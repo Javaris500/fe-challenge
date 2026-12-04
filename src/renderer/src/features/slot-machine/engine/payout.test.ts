@@ -88,19 +88,19 @@ describe('lines', () => {
 
   it('plays the first 1, 3 or 5 lines at their price, and adds up what they pay', () => {
     expect(evaluateLines(grid, 1)).toMatchObject({ bet: 10, payout: 15 })
-    expect(evaluateLines(grid, 3)).toMatchObject({ bet: 35, payout: 60, ruleId: 'three-token' })
+    expect(evaluateLines(grid, 3)).toMatchObject({ bet: 30, payout: 60, ruleId: 'three-token' })
     const five = evaluateLines(grid, 5)
-    expect(five).toMatchObject({ bet: 60, payout: 100, net: 40, outcome: 'win' })
+    expect(five).toMatchObject({ bet: 50, payout: 100, net: 50, outcome: 'win' })
     expect(five.lineWins).toHaveLength(5)
     expect(isJackpot(five)).toBe(false)
-    // Saved spins keep their line count, including ones from before the price change
-    expect([10, 35, 60, 30, 50].map(linesForBet)).toEqual([1, 3, 5, 3, 5])
+    // Saved spins keep their line count
+    expect([10, 30, 50].map(linesForBet)).toEqual([1, 3, 5])
   })
 
-  it('returns less as lines go up, because extra lines cost more', () => {
-    const perLine = 181_500 / 29 ** 3
-    expect(calculateLineOdds(1).returnToPlayer).toBeCloseTo(perLine / 10, 10)
-    expect(calculateLineOdds(3).returnToPlayer).toBeCloseTo((3 * perLine) / 35, 10)
-    expect(calculateLineOdds(5).returnToPlayer).toBeCloseTo((5 * perLine) / 60, 10)
+  it('keeps the same return per line at any line count', () => {
+    const rtp = 181_500 / 29 ** 3 / 10
+    for (const lines of [1, 3, 5] as const) {
+      expect(calculateLineOdds(lines).returnToPlayer).toBeCloseTo(rtp, 10)
+    }
   })
 })
