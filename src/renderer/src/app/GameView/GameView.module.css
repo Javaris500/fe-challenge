@@ -1,0 +1,261 @@
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-4) var(--space-6);
+}
+
+/* The stage grows with the window but is capped by height, so it stays composed at 900×670 and on large screens. */
+.stage {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: min(
+    100%,
+    var(--size-stage-max),
+    calc((100dvh - var(--size-stage-chrome)) * var(--stage-ratio))
+  );
+}
+
+/* Darkest surface on screen, so the tiles inside are the brightest. */
+.tray {
+  border-top: var(--border) solid var(--color-line);
+  border-bottom: var(--border) solid var(--color-line);
+  border-radius: var(--radius-tray);
+  background: var(--color-tray);
+  overflow: hidden;
+}
+
+.controls {
+  display: flex;
+  gap: var(--space-3);
+  padding-bottom: var(--space-1);
+}
+
+.strip {
+  display: none;
+  margin-top: var(--space-2);
+}
+
+.phoneOnly {
+  display: none;
+}
+
+.rail {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  width: var(--size-rail);
+  min-height: 0;
+  border-left: var(--border) solid var(--color-line);
+}
+
+.rail[data-collapsed='true'] {
+  width: var(--size-rail-collapsed);
+}
+
+.railLog {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.railStats {
+  flex: none;
+}
+
+.expand {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transition: background var(--dur-hover) var(--ease-out);
+}
+
+.expand:hover {
+  background: var(--color-surface);
+}
+
+.expand:focus-visible {
+  outline-offset: calc(var(--ring) * -1);
+}
+
+.expandIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-badge-lg);
+  height: var(--size-badge-lg);
+  border: var(--border) solid var(--color-line);
+  border-radius: var(--radius-md);
+  font-size: var(--text-lg);
+}
+
+.expandCount {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--size-pill);
+  height: var(--size-pill);
+  padding: 0 var(--space-1-5);
+  border: var(--border) solid var(--color-line);
+  border-radius: var(--radius-full);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+}
+
+.expandLabel {
+  writing-mode: vertical-rl;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-label);
+  color: var(--color-text-muted);
+}
+
+.sheetScrim {
+  display: none;
+}
+
+/* --bp-tall: room for the compact paytable under RUN */
+@media (min-width: 720px) and (min-height: 800px) {
+  .strip {
+    display: block;
+  }
+}
+
+/* --bp-narrow: phone layout. No page scroll; log and stats become bottom sheets. */
+@media (max-width: 719.98px) {
+  .main {
+    justify-content: flex-start;
+    padding: var(--space-3) 0 0;
+  }
+
+  .stage {
+    flex: 1 0 auto;
+    width: 100%;
+  }
+
+  .tray {
+    border-radius: 0;
+  }
+
+  .phoneOnly {
+    display: flex;
+  }
+
+  .desktopOnly {
+    display: none;
+  }
+
+  .tabs {
+    gap: var(--space-2);
+    padding: 0 var(--space-4);
+  }
+
+  .tab {
+    flex: 1;
+    justify-content: space-between;
+  }
+
+  .tabMeta {
+    font-family: var(--font-mono);
+    color: var(--color-text-muted);
+  }
+
+  .recent {
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--size-badge-lg);
+    padding: 0 var(--space-4);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+
+  .recentLabel {
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-label);
+    color: var(--color-text-muted);
+  }
+
+  .recentEmpty {
+    color: var(--color-text-muted);
+  }
+
+  .recentChip {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    padding: var(--space-1) var(--space-2);
+    border: var(--border) solid var(--color-line);
+    border-radius: var(--radius-md);
+  }
+
+  .recentTiles {
+    display: flex;
+    gap: var(--space-0-5);
+  }
+
+  .recentNet {
+    font-weight: var(--weight-bold);
+  }
+
+  .recentWin {
+    color: var(--color-win);
+  }
+
+  /* RUN pinned to the bottom, in the thumb zone. */
+  .controls {
+    margin-top: auto;
+    padding: var(--space-2) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom));
+  }
+
+  .sheetScrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-sheet-scrim);
+    background: var(--color-scrim);
+  }
+
+  .rail,
+  .rail[data-collapsed='true'] {
+    display: none;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: var(--z-sheet);
+    width: auto;
+    max-height: var(--size-sheet-max);
+    padding-bottom: env(safe-area-inset-bottom);
+    border-left: 0;
+    border-top: var(--border) solid var(--color-line);
+    border-radius: var(--radius-3xl) var(--radius-3xl) 0 0;
+    background: var(--color-surface);
+  }
+
+  .rail[data-sheet='log'],
+  .rail[data-sheet='stats'] {
+    display: flex;
+  }
+
+  .rail[data-sheet='log'] .railStats,
+  .rail[data-sheet='stats'] .railLog,
+  .expand {
+    display: none;
+  }
+}

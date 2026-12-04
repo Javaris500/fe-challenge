@@ -1,0 +1,175 @@
+.shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.header {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--size-header);
+  padding: var(--space-1) var(--space-6);
+  border-bottom: var(--border) solid var(--color-line);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2-5);
+  font-family: var(--font-mono);
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-brand);
+  white-space: nowrap;
+}
+
+.mark {
+  display: flex;
+  gap: var(--space-0-75);
+}
+
+.mark i {
+  width: var(--size-brand-w);
+  height: var(--size-bar-h);
+  border-radius: var(--radius-xs);
+}
+
+.agent {
+  background: var(--color-symbol-agent);
+}
+
+.token {
+  background: var(--color-symbol-token);
+}
+
+.prompt {
+  background: var(--color-symbol-prompt);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.menu {
+  position: relative;
+  display: none;
+}
+
+.menuItem {
+  justify-content: space-between;
+  width: 100%;
+  border-radius: var(--radius-md);
+}
+
+.playerName {
+  max-width: var(--size-name-max);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.muted {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.glyph {
+  font-family: var(--font-mono);
+  font-weight: var(--weight-bold);
+}
+
+.body {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.footer {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: var(--size-touch);
+  padding: 0 var(--space-6);
+  border-top: var(--border) solid var(--color-line);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.save,
+.footerEnd {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.saveError,
+.armed {
+  color: var(--color-text);
+}
+
+/* Save state by shape and word: filled = saved, hollow = saving, hollow bright = not saved. */
+.dot {
+  flex: none;
+  width: var(--size-dot);
+  height: var(--size-dot);
+  border: var(--border-thick) solid var(--color-text-muted);
+  border-radius: var(--radius-xs);
+}
+
+.dot-saved {
+  border-color: var(--color-ok);
+  background: var(--color-ok);
+}
+
+.dot-error,
+.dotError {
+  border-color: var(--color-text);
+}
+
+/* Phone-only notice; the footer carries it on desktop. */
+.saveBar {
+  flex: none;
+  display: none;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-touch);
+  padding: 0 var(--space-1) 0 var(--space-3);
+  border-bottom: var(--border) solid var(--color-line);
+  font-size: var(--text-sm);
+}
+
+.saveBarText {
+  flex: 1;
+  min-width: 0;
+  text-wrap: pretty;
+}
+
+/* --bp-narrow */
+@media (max-width: 719.98px) {
+  .header {
+    padding: var(--space-1) var(--space-3);
+  }
+
+  .actions,
+  .footer {
+    display: none;
+  }
+
+  .menu {
+    display: block;
+  }
+
+  .saveBar {
+    display: flex;
+  }
+}
