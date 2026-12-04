@@ -63,7 +63,6 @@
   font-size: var(--text-sm);
 }
 
-/* The circle separates the index from the data. */
 .number {
   flex: none;
   display: flex;

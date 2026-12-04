@@ -2,11 +2,9 @@ import type { ReactElement } from 'react'
 import type { SymbolId } from '@shared/game'
 
 /**
- * Inline SVG icons for the three symbols. Emoji render differently on every
- * OS and not at all where no colour emoji font is installed (e.g. Linux/WSL),
- * so the reels use drawn icons that look the same everywhere and work offline.
- * Drawn on a 24px grid in currentColor and sized in em, so the caller's
- * font-size and color control them.
+ * SVG icons for the three symbols. Emoji looked different on every OS and
+ * didn't show up at all on WSL. Drawn in currentColor at 1em, so the
+ * parent's color and font-size control them.
  */
 const PATHS: Record<SymbolId, ReactElement> = {
   // Agent: a robot head

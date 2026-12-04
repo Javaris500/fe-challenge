@@ -1,6 +1,6 @@
 /* Agent Forge design tokens. Every value used in component CSS comes from here. */
 :root {
-  /* Colour: neutrals (one hue family so the dark surfaces read as one material) */
+  /* Colour: neutrals, all one hue */
   --color-bg: oklch(0.17 0.03 262);
   --color-tray: oklch(0.13 0.03 262);
   --color-surface: oklch(0.205 0.03 262);
@@ -14,7 +14,7 @@
   --color-ink: oklch(0.18 0.03 262);
   --color-white: oklch(1 0 0);
 
-  /* Colour: symbols (similar lightness so no symbol looks more valuable) */
+  /* Colour: symbols (similar lightness so none looks more valuable) */
   --color-symbol-agent: oklch(0.84 0.19 150);
   --color-symbol-token: oklch(0.8 0.12 235);
   --color-symbol-prompt: oklch(0.8 0.14 352);

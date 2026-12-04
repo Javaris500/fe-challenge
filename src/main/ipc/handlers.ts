@@ -11,10 +11,7 @@ import {
 import { recordSpin } from '../db/repositories/spins'
 import * as valid from './validate'
 
-/**
- * Wire each IPC channel to its repository call. Handlers stay thin: they
- * check their arguments, then call a repository, which holds all the SQL.
- */
+/** Each handler checks its args, then calls a repository (all the SQL lives there). */
 export function registerIpcHandlers(): void {
   ipcMain.handle(IPC_CHANNELS.getOrCreatePlayer, (_, name: unknown) =>
     getOrCreatePlayer(getDatabase(), valid.playerName(name))

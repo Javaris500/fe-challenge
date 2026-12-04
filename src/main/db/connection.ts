@@ -5,10 +5,7 @@ export type Db = Database.Database
 
 let db: Db | null = null
 
-/**
- * Open the database file and bring its schema up to date. The path is passed
- * in, so this module never touches Electron and runs in tests as-is.
- */
+/** Opens the database and runs migrations. Takes a path so tests don't need Electron. */
 export function openDatabase(path: string): Db {
   db = new Database(path)
 
@@ -25,7 +22,7 @@ export function getDatabase(): Db {
   return db
 }
 
-/** Close the connection; SQLite checkpoints the WAL into the main file on close */
+/** Closing also folds the WAL back into the main file */
 export function closeDatabase(): void {
   if (db) {
     db.close()

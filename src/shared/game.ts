@@ -1,8 +1,4 @@
-/**
- * Game domain types and fixed rules, shared by the engine, the UI and the
- * main process. UI components import from here (as `@shared/game`) and never
- * redefine these shapes.
- */
+/** Game types and rules shared by the engine, the UI and the main process. */
 
 /** Rules fixed by the brief */
 export const STARTING_CREDITS = 100
@@ -25,7 +21,7 @@ export interface SymbolDef {
   colorToken: string
 }
 
-/** Each symbol is colour + icon + word, so colour is never the only signal (icons: renderer SymbolIcon) */
+/** The icons live in the renderer (SymbolIcon) */
 export const SYMBOLS: Record<SymbolId, SymbolDef> = {
   agent: { id: 'agent', label: 'Agent', colorToken: '--color-symbol-agent' },
   token: { id: 'token', label: 'Token', colorToken: '--color-symbol-token' },
@@ -36,7 +32,7 @@ export interface SpinResult {
   reels: Reels
   /** Always SPIN_COST */
   bet: number
-  /** 0, 10, 15, 20, 30 or 50 */
+  /** 0, 15, 20, 30 or 50 */
   payout: number
   /** payout − bet */
   net: number

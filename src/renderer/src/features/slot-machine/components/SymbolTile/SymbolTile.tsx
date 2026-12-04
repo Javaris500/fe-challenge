@@ -10,7 +10,7 @@ export interface SymbolTileProps {
   size?: 'reel' | 'chipLg' | 'chip' | 'chipSm' | 'bar'
 }
 
-/** Colour + icon + word: colour is never the only signal. */
+/** Colour, icon and word, so colour is never the only cue. */
 export function SymbolTile({ symbol, size = 'reel' }: SymbolTileProps): ReactElement {
   const def = SYMBOLS[symbol]
   const paint: CSSProperties = { background: `var(${def.colorToken})` }

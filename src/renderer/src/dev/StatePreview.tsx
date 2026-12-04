@@ -7,9 +7,8 @@ import styles from './StatePreview.module.css'
 const GROUPS = Array.from(new Set(SCENARIOS.map((s) => s.group)))
 
 /**
- * Dev-only review tool: renders the real GameView in any state from fixtures.
- * Reached with #preview in a dev build; not part of the game UI.
- * Callbacks are no-ops, so buttons that change game state do nothing here.
+ * Dev only (#preview): the real GameView in any state, from fixtures.
+ * Buttons that would change the game do nothing here.
  */
 export default function StatePreview(): ReactElement {
   const [id, setId] = useState(SCENARIOS[0].id)

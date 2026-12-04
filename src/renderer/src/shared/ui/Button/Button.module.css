@@ -37,7 +37,7 @@
   width: 100%;
 }
 
-/* Primary: the one bright action. Off-white so it is not read as a symbol colour. */
+/* Primary: off-white so it doesn't look like a symbol colour */
 .primary {
   background: var(--color-text);
   color: var(--color-ink);

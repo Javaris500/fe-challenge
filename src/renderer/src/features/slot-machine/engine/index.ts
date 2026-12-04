@@ -1,7 +1,4 @@
-/**
- * The slot machine's game logic: plain TypeScript with no React, Electron or
- * database code, so all of it runs and is tested on its own.
- */
+/** Game logic only: no React, Electron or database, so it all runs in plain tests. */
 export { PAYTABLE, NO_RULE_ID, type PaytableRule } from './paytable'
 export {
   calculatePayout,

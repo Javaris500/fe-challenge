@@ -1,11 +1,11 @@
 /**
- * Plays many full games with the real engine and reports how long they last.
+ * Plays lots of games with the real engine to see how long they last.
  *
  *   yarn simulate                 # 20,000 games, seed 1
  *   yarn simulate --games 50000 --seed 7
  *
- * The exact return comes from calculateOdds; game length can only be measured
- * by playing, because it depends on the order of wins and losses.
+ * The return % is exact (calculateOdds). Game length depends on the order of
+ * wins and losses, so that part has to be simulated.
  */
 import { SPIN_COST, STARTING_CREDITS } from '@shared/game'
 import {
@@ -16,7 +16,7 @@ import {
   initialGameState
 } from '@renderer/features/slot-machine/engine'
 
-/** A game still running after this many spins is counted as never ending */
+/** Give up on a game after this many spins */
 const SPIN_CAP = 10_000
 
 function arg(name: string, fallback: number): number {

@@ -7,10 +7,7 @@ function toIso(sqliteTimestamp: string): string {
   return `${sqliteTimestamp.replace(' ', 'T')}Z`
 }
 
-/**
- * A game's balance from its saved spins: starting balance plus every spin's
- * net. The spins table is the source of truth, so this is never cached.
- */
+/** Starting balance plus every spin's net. Always recomputed, never stored. */
 export function getGameBalance(db: Db, gameId: number): number {
   const row = db
     .prepare(
@@ -24,7 +21,7 @@ export function getGameBalance(db: Db, gameId: number): number {
   return row.balance
 }
 
-/** Close a game with the balance its spins add up to. Already-closed games are left as they were. */
+/** Closes a game with the balance its spins add up to. No-op if already closed. */
 export function endGame(db: Db, gameId: number): EndedGame {
   return db.transaction((): EndedGame => {
     const game = db
@@ -44,10 +41,7 @@ export function endGame(db: Db, gameId: number): EndedGame {
   })()
 }
 
-/**
- * Start a game. A player has at most one open game, so any game they left
- * open is closed first, in the same transaction.
- */
+/** Starts a game, closing any game this player left open (same transaction). */
 export function startGame(db: Db, playerId: number, startingBalance: number): StartedGame {
   return db.transaction((): StartedGame => {
     const open = db
@@ -59,7 +53,7 @@ export function startGame(db: Db, playerId: number, startingBalance: number): St
       .prepare('INSERT INTO games (player_id, starting_balance) VALUES (?, ?)')
       .run(playerId, startingBalance)
 
-    // Starting a game counts as reaching its starting balance
+    // The starting balance counts toward highest_balance
     db.prepare(
       'UPDATE players SET highest_balance = MAX(highest_balance, ?) WHERE player_id = ?'
     ).run(startingBalance, playerId)
@@ -68,7 +62,7 @@ export function startGame(db: Db, playerId: number, startingBalance: number): St
   })()
 }
 
-/** The player's open game with its spins, so the session can be resumed */
+/** The player's open game and its spins, for Resume */
 export function getOpenGame(db: Db, playerId: number): OpenGame | null {
   const game = db
     .prepare(
@@ -112,8 +106,8 @@ export function getOpenGame(db: Db, playerId: number): OpenGame | null {
 }
 
 /**
- * Startup cleanup after a crash: close every open game except each player's
- * latest, which stays open so it can be resumed. Returns how many games were closed.
+ * Startup cleanup after a crash: closes every open game except each player's
+ * latest, which is kept for Resume. Returns how many it closed.
  */
 export function closeStaleGames(db: Db): number {
   const stale = db
@@ -131,7 +125,7 @@ export function closeStaleGames(db: Db): number {
   return stale.length
 }
 
-/** Close every open game. Runs when the app quits, so only a crash leaves a game to resume. */
+/** Runs on quit, so any open game found later was left by a crash */
 export function closeOpenGames(db: Db): number {
   const open = db.prepare('SELECT game_id FROM games WHERE end_time IS NULL').all() as {
     game_id: number

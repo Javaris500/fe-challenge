@@ -1,18 +1,14 @@
 /**
- * Copies the app's SQLite database into the repo for the submission.
- *
- *   yarn db:export            # → database/slotmachine.db
- *
- * Runs on Electron's Node (better-sqlite3 is built for Electron). It uses
- * SQLite's online backup, which gives a consistent copy, including writes
- * still in the WAL file, even while the app is running.
+ * Copies the app's database to database/slotmachine.db (yarn db:export).
+ * Uses SQLite's backup API, so it's safe to run while the app is open.
+ * Runs on Electron's Node because that's what better-sqlite3 is built for.
  */
 import Database from 'better-sqlite3'
 import { existsSync, mkdirSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 
-const APP_NAME = 'webai-challenge' // package.json "name": Electron's userData folder
+const APP_NAME = 'webai-challenge' // Electron names the userData folder after package.json "name"
 
 function userDataDir() {
   switch (process.platform) {
@@ -38,7 +34,7 @@ const db = new Database(source, { readonly: true, fileMustExist: true })
 await db.backup(target)
 db.close()
 
-// The copy should be one self-contained file, not a WAL-mode pair
+// One file, no -wal sidecar
 const copy = new Database(target)
 copy.pragma('journal_mode = DELETE')
 const counts = copy

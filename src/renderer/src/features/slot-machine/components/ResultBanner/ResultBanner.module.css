@@ -22,7 +22,7 @@
   padding: var(--space-2) var(--space-4);
 }
 
-/* The outcome word: the non-colour signal. */
+/* WIN / LOSS word, so the result isn't colour-only */
 .tag {
   padding: var(--space-0-5) var(--space-2);
   border: var(--border) solid currentColor;

@@ -6,7 +6,7 @@ import { REEL_WEIGHTS, type ReelWeights } from './reels'
 export interface PaytableOdds {
   /** Average payout per spin, in credits */
   expectedPayout: number
-  /** Expected payout ÷ spin cost: the long-run share of each bet paid back */
+  /** Expected payout ÷ spin cost */
   returnToPlayer: number
   /** Chance that a spin pays anything */
   hitRate: number
@@ -14,11 +14,7 @@ export interface PaytableOdds {
   winRate: number
 }
 
-/**
- * Exact odds for a paytable, found by walking every reel result and its
- * probability. With 3 symbols and 3 reels that is only 27 results, so there is
- * no need to estimate.
- */
+/** Exact odds. There are only 27 reel results, so it just walks them all. */
 export function calculateOdds(
   paytable: readonly PaytableRule[] = PAYTABLE,
   weights: ReelWeights = REEL_WEIGHTS,

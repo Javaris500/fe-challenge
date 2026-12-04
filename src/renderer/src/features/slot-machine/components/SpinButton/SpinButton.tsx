@@ -13,7 +13,7 @@ export interface SpinButtonProps {
   onSpin: () => void
 }
 
-/** The one primary action. A native button, so Space and Enter run a spin when it has focus. */
+/** A native button, so Space and Enter work without extra code. */
 export function SpinButton({
   phase,
   bet,

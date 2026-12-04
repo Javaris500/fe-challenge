@@ -25,14 +25,10 @@ export interface SaveQueue {
 const defaultWait = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms))
 
 /**
- * Saves database writes in the background without ever reordering them.
- *
- * The game never waits for the database: a spin settles on screen at once
- * and its save joins this queue. Order matters (a game must exist before its
- * spins, and spins must be saved before the game is closed), so a write that
- * fails is retried in place and everything behind it waits. After the last
- * retry the queue reports 'error' and holds its writes until retry() or the
- * next enqueue().
+ * Background saves, in order. A spin shows on screen straight away and its
+ * save waits here. Order matters (game before spins, spins before close), so
+ * a failed write is retried in place and everything behind it waits. After
+ * the last retry the status goes to 'error' until retry() or the next write.
  */
 export function createSaveQueue(options: SaveQueueOptions = {}): SaveQueue {
   const {

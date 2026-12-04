@@ -7,10 +7,7 @@ export interface PlayerStatsData {
   stats: PlayerStats | null
 }
 
-/**
- * A player's all-time totals. Re-reads when the player changes or `refreshKey`
- * changes (pass something that moves when a session starts or ends).
- */
+/** All-time totals. Re-reads when the player or `refreshKey` changes. */
 export function usePlayerStats(playerId: number | null, refreshKey: unknown): PlayerStatsData {
   const [data, setData] = useState<PlayerStatsData>({ status: 'loading', stats: null })
 

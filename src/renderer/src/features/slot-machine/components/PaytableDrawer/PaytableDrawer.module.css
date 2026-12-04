@@ -50,7 +50,7 @@
   color: var(--color-text-muted);
 }
 
-/* Last hit: break-even row in neutral, winning row in amber. */
+/* Highlight the row that just hit */
 .hit {
   border-color: var(--color-text);
 }

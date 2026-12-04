@@ -42,7 +42,7 @@
   opacity: var(--opacity-disabled);
 }
 
-/* Busy, not unavailable: keep full strength while a spin or auto-spin is running. */
+/* Busy, not disabled: stay full strength while spinning */
 .spinning:disabled,
 .auto:disabled {
   opacity: 1;

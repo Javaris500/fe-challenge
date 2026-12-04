@@ -26,11 +26,7 @@ export interface AutoSpin {
   stop: () => void
 }
 
-/**
- * Drives auto-spin from the game state: after each spin settles it asks
- * decideAutoSpin whether to spin again, wait or stop. Every auto spin plays
- * its full reveal, with a short pause after it.
- */
+/** After each spin settles, asks decideAutoSpin whether to go again, wait or stop. */
 export function useAutoSpin(game: Pick<SlotGame, 'state' | 'spin'>): AutoSpin {
   const [auto, setAuto] = useState<AutoSpinState>(initialAutoSpin)
   const [stopReason, setStopReason] = useState<AutoSpinStopReason | null>(null)

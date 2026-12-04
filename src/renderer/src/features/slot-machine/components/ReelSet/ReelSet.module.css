@@ -6,7 +6,7 @@
   padding: var(--space-2-5) var(--space-3-5);
 }
 
-/* Payline notches: give a "match" a physical line. */
+/* Payline notches */
 .set::before,
 .set::after {
   content: '';

@@ -15,9 +15,8 @@ import {
 import type { LeaderboardData, PlayerStatsData } from '../features/stats'
 
 /**
- * Mock data for StatePreview. Everything here is a fake SlotGame / AutoSpin
- * object in the real shapes, so GameView renders with no database.
- * States are produced by running the real reducer, so they cannot drift from it.
+ * Fake SlotGame / AutoSpin objects for StatePreview. The states come from
+ * running the real reducer, so they can't drift from it.
  */
 
 const noop = (): void => {}

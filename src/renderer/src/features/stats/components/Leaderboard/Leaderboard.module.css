@@ -119,7 +119,7 @@
   color: var(--color-text-muted);
 }
 
-/* Loading: still placeholder bars. Nothing loops. */
+/* Loading placeholders (static) */
 .bone {
   height: var(--size-skeleton);
   border-radius: var(--radius-full);

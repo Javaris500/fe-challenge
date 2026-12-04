@@ -28,7 +28,7 @@ const SYMBOL_IDS = Object.keys(SYMBOLS) as SymbolId[]
 const FILLER_BASE = 12
 const FILLER_PER_REEL = 6
 
-/** Decorative tiles that scroll past. A fixed pattern, not random: outcomes never come from here. */
+/** Filler tiles for the scroll. Just for looks; the result is already decided. */
 function filler(index: number, spinKey: number): SymbolId[] {
   const length = FILLER_BASE + index * FILLER_PER_REEL
   return Array.from(

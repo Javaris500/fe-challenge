@@ -6,21 +6,14 @@ export interface Weighted<T> {
   weight: number
 }
 
-/**
- * Default randomness for real play: the Web Crypto API, which every Electron
- * renderer has. Math.random would also do for a play-money game, but crypto
- * costs nothing extra and is not predictable.
- */
+/** Real play uses Web Crypto. Math.random would do for play money, but this is free. */
 export const cryptoRandom: RandomFn = () => {
   const buffer = new Uint32Array(1)
   globalThis.crypto.getRandomValues(buffer)
   return buffer[0] / 2 ** 32
 }
 
-/**
- * Deterministic generator (mulberry32) for tests and the simulation script:
- * the same seed always gives the same sequence.
- */
+/** Seeded (mulberry32), for tests and the simulation */
 export function createSeededRandom(seed: number): RandomFn {
   let state = seed >>> 0
   return () => {
@@ -32,10 +25,7 @@ export function createSeededRandom(seed: number): RandomFn {
   }
 }
 
-/**
- * Pick one item with probability proportional to its weight.
- * Walks the cumulative weights until it passes a random point on [0, total).
- */
+/** Weighted random pick */
 export function pickWeighted<T>(items: readonly Weighted<T>[], random: RandomFn): T {
   const total = items.reduce((sum, item) => sum + item.weight, 0)
   if (items.length === 0 || total <= 0) {

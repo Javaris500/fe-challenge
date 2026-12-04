@@ -50,9 +50,8 @@ export function evaluateSpin(
 }
 
 /**
- * Rebuild a SpinResult from a saved spin. The saved payout is kept as it was
- * recorded, even if the paytable has changed since, because the database is
- * the record of what actually happened.
+ * Rebuilds a SpinResult from a saved spin. Keeps the saved payout even if the
+ * paytable has changed since; the database is what actually happened.
  */
 export function restoreSpin(reels: Reels, bet: number, payout: number): SpinResult {
   const net = payout - bet

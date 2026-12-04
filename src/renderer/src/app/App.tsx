@@ -6,7 +6,7 @@ import { useLeaderboard, usePlayerStats } from '../features/stats'
 import { useReducedMotion } from '../shared/lib/useReducedMotion'
 import { GameView } from './GameView/GameView'
 
-/** Wires the game hooks and the database reads to the screen. No game logic lives here. */
+/** Wires the hooks to the screen. No game logic in here. */
 export function App(): ReactElement {
   const game = useSlotGame()
   const autoSpin = useAutoSpin(game)

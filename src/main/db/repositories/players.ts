@@ -1,12 +1,10 @@
 import type { LeaderboardEntry, Player, PlayerStats } from '@shared/api'
 import type { Db } from '../connection'
 
-/** Return the player with this name, creating them first if the name is new */
 export function getOrCreatePlayer(db: Db, name: string): Player {
   const find = (): Player | undefined =>
     db.prepare('SELECT * FROM players WHERE name = ?').get(name) as Player | undefined
-  // Look up first: with AUTOINCREMENT, an insert that hits the unique name
-  // still uses up an id, which would leave gaps in player_id.
+  // Look up first: an INSERT that hits the unique name still burns an id
   return db.transaction((): Player => {
     const existing = find()
     if (existing) return existing

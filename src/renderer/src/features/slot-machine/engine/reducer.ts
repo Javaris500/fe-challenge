@@ -9,34 +9,25 @@ import {
 } from '@shared/game'
 
 /**
- * Everything the game screen shows, owned by one reducer.
- *
- * A spin is two actions, matching the brief's order: SPIN_STARTED takes the
- * cost and holds the already-decided result while the reels animate;
- * SPIN_SETTLED pays out and records it. Phases make impossible states
- * unreachable: no spin while spinning, no spin after Game Over.
+ * The whole game in one reducer. A spin is two steps: SPIN_STARTED takes the
+ * bet and holds the result while the reels animate, SPIN_SETTLED pays it out.
  */
 export interface GameState {
   phase: Phase
   credits: number
-  /** Credits the current session started with */
   startingCredits: number
-  /** What the reels show; during a spin, the symbols they will stop on */
+  /** During a spin, where the reels will stop */
   reels: Reels
-  /** The result being revealed while phase is 'spinning' */
   pendingResult: SpinResult | null
-  /** The last settled spin, for the result message */
   lastResult: SpinResult | null
   /** Newest first */
   runLog: RunLogEntry[]
   totalSpins: number
-  /** Spins that came out ahead (net > 0) */
+  /** Spins with net > 0 */
   wins: number
-  /** Largest single payout this session */
   bestWin: number
-  /** Highest balance reached this session */
   bestBalance: number
-  /** Epoch ms when the session started; null before one starts */
+  /** Epoch ms */
   startedAt: number | null
 }
 
@@ -48,7 +39,6 @@ export type GameAction =
   | { type: 'RESTARTED'; startedAt: number }
   | { type: 'SESSION_CLEARED' }
 
-/** Reels shown before the first spin: one of each symbol */
 export const INITIAL_REELS: Reels = ['agent', 'token', 'prompt']
 
 export const initialGameState: GameState = {
@@ -118,7 +108,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return newSession(action.startedAt, action.credits ?? STARTING_CREDITS)
 
     case 'SESSION_RESUMED':
-      // Rebuild from the saved spins, the source of truth, instead of trusting a cached balance
+      // Replay the saved spins rather than trust a stored balance
       return action.spins.reduce(
         (s, spin) => settleSpin(startSpin(s, spin)),
         newSession(action.startedAt, action.startingCredits)
@@ -131,7 +121,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return settleSpin(state)
 
     case 'RESTARTED':
-      // Never throw away a spin that is still being revealed
+      // Don't drop a spin mid-reveal
       if (state.phase === 'spinning') return state
       return newSession(action.startedAt, STARTING_CREDITS)
 
@@ -141,7 +131,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
   }
 }
 
-/* Selectors: derived from state, never stored, so they can't drift out of sync */
+// Selectors: computed from state, not stored
 
 export function canSpin(state: GameState): boolean {
   return state.phase === 'idle' && state.credits >= SPIN_COST

@@ -2,18 +2,17 @@ import type { AutoSpinState } from '@shared/game'
 import { canSpin, type GameState } from '../slot-machine/engine'
 
 /**
- * Auto-spin as a pre-commitment: the player picks how many spins and an
- * optional stop-loss before it starts. It never unlocks from a win streak,
- * because spins are independent and a streak predicts nothing.
+ * The player sets the spin count and an optional stop-loss up front. A win
+ * streak never extends it: spins are independent, so a streak means nothing.
  */
 
 export const AUTO_SPIN_COUNTS = [5, 10, 25] as const
 export type AutoSpinCount = (typeof AUTO_SPIN_COUNTS)[number]
 
-/** A payout this size (any three of a kind) stops auto-spin so the player sees it */
+/** Any three of a kind stops auto-spin so the player sees it */
 export const BIG_WIN_PAYOUT = 30
 
-/** Pause between auto spins, so each result can be read */
+/** Pause between auto spins */
 export const AUTO_SPIN_PAUSE_MS = 700
 
 export type AutoSpinStopReason =
@@ -48,7 +47,7 @@ export function startAutoSpin(total: AutoSpinCount, stopBelow: number | null): A
   return { status: 'running', total, completed: 0, stopBelow }
 }
 
-/** Stop after the spin in progress finishes; never cut a spin off mid-reveal */
+/** Stops after the current spin lands, not mid-reveal */
 export function requestAutoSpinStop(auto: AutoSpinState): AutoSpinState {
   return auto.status === 'running' ? { ...auto, status: 'stopping' } : auto
 }
@@ -61,7 +60,7 @@ export function stopAutoSpin(auto: AutoSpinState): AutoSpinState {
   return { ...auto, status: 'off' }
 }
 
-/** What auto-spin should do now, given the game. Checked whenever either changes. */
+/** Spin, wait or stop. Re-checked whenever the game or auto-spin changes. */
 export function decideAutoSpin(auto: AutoSpinState, game: GameState): AutoSpinDecision {
   if (auto.status !== 'running' && auto.status !== 'stopping') return { action: 'wait' }
   if (game.phase === 'spinning') return { action: 'wait' }

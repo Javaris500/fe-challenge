@@ -16,7 +16,7 @@ import {
 } from '../engine'
 
 export interface UseSlotGameOptions {
-  /** Defaults to window.api; pass a fake for previews and tests */
+  /** Defaults to window.api; tests pass a fake */
   api?: SlotApi
   random?: RandomFn
   now?: () => number
@@ -26,44 +26,34 @@ export interface SlotGame {
   state: GameState
   summary: SessionSummary
   canSpin: boolean
-  /** The signed-in player, or null on the player gate */
   player: Player | null
-  /** An unfinished game the player can pick up again, or null */
+  /** A game a crash left open, offered as Resume */
   resumable: OpenGame | null
   saveStatus: SaveStatus
 
-  /** Player gate: look up or create the player and check for an unfinished game */
   selectPlayer: (name: string) => Promise<void>
-  /** Start a fresh 100-credit session (closes any unfinished game) */
+  /** New game at 100 coins; closes any unfinished one */
   startSession: () => void
-  /** Pick the unfinished game back up, rebuilt from its saved spins */
   resumeSession: () => void
-  /** SPIN: take the spin cost and decide the result; the reels then reveal it */
+  /** Charges the bet and picks the result; the reels just animate to it */
   spin: () => void
-  /** Call when the reels finish revealing (ReelSet's onAllStopped) */
+  /** Call once the reels stop (ReelSet's onAllStopped) */
   settleSpin: () => void
-  /** Restart Game: close this session and start a new one */
   restart: () => void
-  /** Back to the player gate; the game stays open until the app quits or this player starts again */
+  /** Back to the name screen; the game stays open so it can be resumed */
   switchPlayer: () => void
-  /** Try failed saves again */
   retrySaves: () => void
 }
 
-/** How often the session clock ticks */
 const CLOCK_TICK_MS = 1_000
 
 /**
- * Connects the game engine to the database.
+ * Glues the reducer to the database. The reducer stays pure; randomness,
+ * time and saving live here.
  *
- * The reducer owns the game; this hook adds what a pure reducer can't do:
- * randomness, time and persistence. Every write goes through one ordered save
- * queue, so the screen never waits on the database and writes always land in
- * order (start game → spins → end game).
- *
- * The game id is held as a promise: a session's spins can be queued before
- * startGame has returned, and each write waits for the id of the game it was
- * queued for, even if the player has since restarted or switched.
+ * Saves go through a queue so the UI never waits on them and they land in
+ * order. The game id is a promise because spins can be queued before
+ * startGame has even returned.
  */
 export function useSlotGame(options: UseSlotGameOptions = {}): SlotGame {
   const { api = window.api, random = cryptoRandom, now = Date.now } = options
@@ -74,8 +64,7 @@ export function useSlotGame(options: UseSlotGameOptions = {}): SlotGame {
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('saved')
   const [clock, setClock] = useState(now)
 
-  // Latest state, updated as each action is sent, so two quick calls (a
-  // double click, auto-spin) both see the effect of the first
+  // Updated on every dispatch so a double click doesn't read stale state
   const stateRef = useRef(state)
   const gameIdRef = useRef<Promise<number> | null>(null)
   const queueRef = useRef<SaveQueue | null>(null)
@@ -89,7 +78,6 @@ export function useSlotGame(options: UseSlotGameOptions = {}): SlotGame {
     return next
   }, [])
 
-  /** Queue a startGame write and remember its id for the writes after it */
   const openGameInDb = useCallback(
     (playerId: number): void => {
       let resolveId!: (id: number) => void
@@ -102,7 +90,6 @@ export function useSlotGame(options: UseSlotGameOptions = {}): SlotGame {
     [api, queue]
   )
 
-  /** Queue an endGame write for the current game */
   const closeGameInDb = useCallback((): void => {
     const gameId = gameIdRef.current
     if (gameId) queue.enqueue(async () => api.endGame(await gameId))
@@ -130,7 +117,7 @@ export function useSlotGame(options: UseSlotGameOptions = {}): SlotGame {
     setResumable(null)
     send({
       type: 'SESSION_RESUMED',
-      // The clock counts this sitting, not the hours the app was closed
+      // Time this sitting, not the hours since the crash
       startedAt: now(),
       startingCredits: resumable.startingBalance,
       spins: resumable.spins.map((s) => restoreSpin(s.reels, s.bet, s.payout))
@@ -158,7 +145,7 @@ export function useSlotGame(options: UseSlotGameOptions = {}): SlotGame {
 
   const restart = useCallback((): void => {
     if (!player || stateRef.current.phase === 'spinning') return
-    // Order is kept by the queue: this game's pending spins, its close, then the new game
+    // The queue keeps these in order: pending spins, close, new game
     closeGameInDb()
     openGameInDb(player.player_id)
     send({ type: 'RESTARTED', startedAt: now() })
@@ -174,7 +161,6 @@ export function useSlotGame(options: UseSlotGameOptions = {}): SlotGame {
 
   const retrySaves = useCallback((): void => queue.retry(), [queue])
 
-  // Tick the session clock while a session is being played
   const ticking = state.phase === 'idle' || state.phase === 'spinning'
   useEffect(() => {
     if (!ticking) return

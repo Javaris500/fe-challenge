@@ -63,14 +63,14 @@ function toView({ phase, result, bet, note }: ResultBannerProps): View {
     tone: result.outcome === 'win' ? 'win' : result.outcome === 'loss' ? 'muted' : 'neutral',
     tag: copy.tag,
     lead: copy.lead,
-    // A middle dot keeps the result and the note reading as two messages
+    // Middle dot so the note doesn't run into the result
     amount: extras ? `${copy.amount} · ${extras}` : copy.amount,
     netChip: copy.netChip,
     live: extras ? `${copy.live} ${extras}` : copy.live
   }
 }
 
-/** Payout and net after every spin. Only net-positive results get the amber treatment. */
+/** Payout and net after every spin. Only wins get amber. */
 export function ResultBanner(props: ResultBannerProps): ReactElement {
   const view = toView(props)
 

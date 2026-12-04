@@ -4,10 +4,7 @@ import type { Db } from '../connection'
 import { serializeReels } from '../reelsCodec'
 import { getGameBalance } from './games'
 
-/**
- * Save a spin and update the player's stats in one transaction, so a failure
- * can never leave a spin saved without its stats, or the reverse.
- */
+/** Saves the spin and updates the player's stats in one transaction */
 export function recordSpin(
   db: Db,
   gameId: number,

@@ -40,9 +40,8 @@ app.on('window-all-closed', () => {
   }
 })
 
-// On every quit path (including Cmd+Q on macOS): end any game in progress with
-// the balance its saved spins add up to, then close the database so SQLite
-// checkpoints the WAL file back into slotmachine.db.
+// However the app quits (Cmd+Q included), end the game in progress and close
+// the database, which folds the WAL back into slotmachine.db.
 app.on('will-quit', () => {
   try {
     closeOpenGames(getDatabase())

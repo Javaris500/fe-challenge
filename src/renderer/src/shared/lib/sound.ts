@@ -66,7 +66,7 @@ export function createSound(): SoundPlayer {
         const ctx = context
         SCORES[kind].forEach((note) => tone(ctx, note))
       } catch {
-        // Audio is decoration; never let it break a spin.
+        // Sound is optional; don't let it break a spin.
       }
     }
   }

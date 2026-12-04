@@ -9,14 +9,13 @@ export interface AppShellProps {
   playerName: string
   soundOn: boolean
   saveStatus: SaveStatus
-  /** True while a spin or auto-spin is running: Switch and Restart are unavailable. */
+  /** Disables Switch and Restart during a spin or auto-spin */
   locked: boolean
   onSwitchPlayer: () => void
   onOpenPaytable: () => void
   onToggleSound: () => void
   onRestart: () => void
   onRetrySave: () => void
-  /** The main column and the rail. */
   children: ReactNode
 }
 
@@ -29,7 +28,7 @@ const SAVE_LABEL: Record<SaveStatus, string> = {
   error: "Scores aren't saving. You can keep playing."
 }
 
-/** Header, body and footer. Desktop shows header buttons and a footer; phone folds them into a Menu. */
+/** Header, body, footer. On phones the header buttons fold into a Menu. */
 export function AppShell({
   playerName,
   soundOn,

@@ -1,10 +1,6 @@
 import type { SymbolId } from '@shared/game'
 
-/**
- * One winning combination. `counts` says how many of each symbol must appear
- * on the reels, in any order. Every rule's counts add up to the reel count,
- * so a rule matches only when the reels hold exactly that mix.
- */
+/** A winning mix: how many of each symbol, in any order. Counts add up to 3. */
 export interface PaytableRule {
   id: string
   label: string
@@ -13,14 +9,10 @@ export interface PaytableRule {
 }
 
 /**
- * The brief's examples (3 Green 50, 2 Green + 1 Blue 20, 3 Blue 30,
- * one of each 0) plus two rules we defined. With equally likely symbols this
- * table returns 215/27 ≈ 79.6% of every bet and pays on 9/27 ≈ 33% of spins,
- * so a game from 100 credits lasts about 34 spins (median, `yarn simulate`).
- *
- * Every rule pays more than the spin cost, so every match is a real win:
- * a payout of 10 (break-even) or 5 on a 10-credit spin would look like a win
- * without being one.
+ * The brief's combinations plus two of ours (3 Prompts, 2 Agents + 1 Prompt).
+ * Returns 215/27 ≈ 79.6% and pays on a third of spins, so a game from 100
+ * lasts about 34 spins (`yarn simulate`). Every rule pays more than the bet,
+ * so nothing that looks like a win is secretly break-even.
  */
 export const PAYTABLE: readonly PaytableRule[] = [
   { id: 'three-agent', label: '3 Agents', counts: { agent: 3 }, payout: 50 },

@@ -4,10 +4,8 @@ import { cryptoRandom, pickWeighted, type RandomFn, type Weighted } from './rng'
 export type ReelWeights = Record<SymbolId, number>
 
 /**
- * How often each symbol lands on a reel. Equal weights keep the odds easy to
- * reason about (27 equally likely results) and give the 79.6% return the
- * paytable was designed for. Changing a weight changes the return, so
- * re-run `yarn simulate` after any change.
+ * Equal weights: 27 equally likely results, which the paytable's 79.6%
+ * assumes. Re-run `yarn simulate` if you change these.
  */
 export const REEL_WEIGHTS: ReelWeights = { agent: 1, token: 1, prompt: 1 }
 

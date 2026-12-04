@@ -65,7 +65,7 @@
   font-weight: var(--weight-bold);
 }
 
-/* Amber means ahead. The arrow carries the direction without colour. */
+/* Amber when ahead; the arrow shows direction without relying on colour */
 .netUp {
   border-color: var(--color-win);
 }

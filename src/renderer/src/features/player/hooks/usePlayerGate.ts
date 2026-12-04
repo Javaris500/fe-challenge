@@ -19,10 +19,7 @@ type GateGame = Pick<
   'player' | 'resumable' | 'selectPlayer' | 'startSession' | 'switchPlayer'
 >
 
-/**
- * Runs the player gate: Start looks the player up, then either starts a
- * session straight away or, if they left a game unfinished, stops to offer Resume.
- */
+/** Looks the player up, then starts straight away or offers Resume if they left a game open. */
 export function usePlayerGate(game: GateGame): PlayerGateController {
   const { player, resumable, selectPlayer, startSession, switchPlayer } = game
   const [step, setStep] = useState<GateStep>('name')

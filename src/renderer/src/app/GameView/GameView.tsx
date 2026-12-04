@@ -35,18 +35,15 @@ export interface GameViewProps {
   leaderboard: LeaderboardData
   playerStats: PlayerStatsData
   reducedMotion: boolean
-  /** Review only: open an overlay on first render. */
+  /** Preview only: open this overlay on mount */
   initialOverlay?: 'paytable' | 'leaderboard' | null
 }
 
-/** Pause before the Game Over dialog, so the last result can be read. */
+/** Let the last result sink in before Game Over appears */
 const GAME_OVER_REVEAL_MS = 1400
 const RECENT_COUNT = 3
 
-/**
- * The whole game screen, composed from the two game hooks it is given.
- * It owns only view state: which overlay is open, the collapsed rail, sound on/off.
- */
+/** The game screen. It only holds view state: open overlay, rail, sound. */
 export function GameView({
   game,
   autoSpin,
@@ -102,7 +99,7 @@ export function GameView({
   const won = state.lastResult?.outcome === 'win'
   const playerName = game.player?.name ?? ''
 
-  // "Clear log" hides rows in the view; the saved spins and stats are untouched
+  // Clear log only hides rows; nothing is deleted
   const cutoff = clearedThrough <= state.totalSpins ? clearedThrough : 0
   const logEntries = state.runLog.filter((entry) => entry.spinNumber > cutoff)
   const recent = logEntries.slice(0, RECENT_COUNT)

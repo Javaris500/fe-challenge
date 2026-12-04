@@ -1,13 +1,11 @@
 import type { Db } from './connection'
 
 /**
- * Schema changes, applied in order. SQLite's user_version records how many
- * have run, so each one runs exactly once per database file, including files
- * created by older builds. Add new changes to the end; never edit old ones.
+ * Migrations, in order. user_version tracks how many have run on a file.
+ * Append new ones; don't edit old ones.
  */
 const MIGRATIONS: ReadonlyArray<(db: Db) => void> = [
-  // 1: the starter's tables. IF NOT EXISTS keeps databases made before
-  //    versioning working.
+  // 1: the starter's tables (IF NOT EXISTS for databases made before this)
   (db): void => {
     db.exec(`
       CREATE TABLE IF NOT EXISTS players (
@@ -42,8 +40,7 @@ const MIGRATIONS: ReadonlyArray<(db: Db) => void> = [
     `)
   },
 
-  // 2: one row per player name, and indexes for the queries the game runs
-  //    on every spin and at startup
+  // 2: unique player names, plus indexes for the hot queries
   (db): void => {
     db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_players_name ON players (name)')
     db.exec('CREATE INDEX IF NOT EXISTS idx_games_player_open ON games (player_id, end_time)')
@@ -53,7 +50,7 @@ const MIGRATIONS: ReadonlyArray<(db: Db) => void> = [
 
 export const SCHEMA_VERSION = MIGRATIONS.length
 
-/** Run any migrations this database hasn't had yet, then seed a default player */
+/** Runs pending migrations, then seeds a default player */
 export function applySchema(db: Db): void {
   const current = db.pragma('user_version', { simple: true }) as number
 

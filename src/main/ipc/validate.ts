@@ -1,10 +1,9 @@
 import { SPIN_COST, type Reels, type SymbolId } from '@shared/game'
 
 /**
- * Checks for values arriving over IPC. TypeScript types end at the process
- * boundary, so the main process checks every argument before it reaches SQL.
- * Each check returns the clean value or throws, and the error goes back to
- * the renderer as a rejected promise.
+ * TypeScript types don't survive the IPC boundary, so main checks every
+ * argument before it gets near SQL. A bad value throws, and the renderer
+ * gets a rejected promise.
  */
 
 export const MAX_NAME_LENGTH = 24
