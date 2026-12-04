@@ -45,6 +45,9 @@ function createTables(): void {
     )
   `)
 
+  // One row per player name, so get-or-create can never make duplicates
+  db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_players_name ON players (name)')
+
   // Games table
   db.exec(`
     CREATE TABLE IF NOT EXISTS games (
@@ -94,20 +97,14 @@ export function getDatabase(): Database.Database {
 export function setupIpcHandlers(): void {
   // Get or create player
   ipcMain.handle('get-or-create-player', (_, playerName: string): Player => {
-    // Check if player exists
-    let player = getDatabase().prepare('SELECT * FROM players WHERE name = ?').get(playerName) as
-      | Player
-      | undefined
+    const db = getDatabase()
 
-    // If player doesn't exist, create a new one
-    if (!player) {
-      const result = getDatabase().prepare('INSERT INTO players (name) VALUES (?)').run(playerName)
-      player = getDatabase()
-        .prepare('SELECT * FROM players WHERE player_id = ?')
-        .get(result.lastInsertRowid) as Player
-    }
+    // Create the player if the name is new; the unique index makes this a no-op otherwise
+    db.prepare('INSERT INTO players (name) VALUES (?) ON CONFLICT (name) DO NOTHING').run(
+      playerName
+    )
 
-    return player
+    return db.prepare('SELECT * FROM players WHERE name = ?').get(playerName) as Player
   })
 
   // Start new game
