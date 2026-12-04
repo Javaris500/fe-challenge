@@ -8,3 +8,6 @@ out
 *.db
 *.db-shm
 *.db-wal
+
+# The submission ships one exported database (yarn db:export)
+!database/slotmachine.db
