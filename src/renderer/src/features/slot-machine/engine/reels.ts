@@ -5,7 +5,7 @@ export type ReelWeights = Record<SymbolId, number>
 
 /**
  * How often each symbol lands on a reel. Equal weights keep the odds easy to
- * reason about (27 equally likely results) and give the 90.7% return the
+ * reason about (27 equally likely results) and give the 79.6% return the
  * paytable was designed for. Changing a weight changes the return, so
  * re-run `yarn simulate` after any change.
  */

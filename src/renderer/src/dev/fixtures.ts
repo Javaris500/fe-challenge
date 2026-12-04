@@ -29,7 +29,8 @@ const WIN_50: Reels = ['agent', 'agent', 'agent']
 const WIN_30: Reels = ['token', 'token', 'token']
 const WIN_20: Reels = ['agent', 'token', 'agent']
 const WIN_15: Reels = ['prompt', 'agent', 'agent']
-const EVEN: Reels = ['token', 'agent', 'token']
+/** Two Tokens and an Agent: looks close, pays nothing */
+const NEAR_MISS: Reels = ['token', 'agent', 'token']
 const LOSS: Reels = ['agent', 'token', 'prompt']
 const LOSS_2: Reels = ['prompt', 'prompt', 'token']
 
@@ -145,7 +146,7 @@ const OPEN_GAME: OpenGame = {
   gameId: 7,
   startingBalance: 100,
   startedAt: '2026-12-02T18:30:00Z',
-  spins: [LOSS, WIN_20, EVEN].map((reels) => {
+  spins: [LOSS, WIN_20, NEAR_MISS].map((reels) => {
     const result = evaluateSpin(reels)
     return { reels, bet: result.bet, payout: result.payout }
   })
@@ -153,10 +154,10 @@ const OPEN_GAME: OpenGame = {
 
 const SETUP = initialGameState
 const FRESH = session()
-const PLAYED = play(FRESH, [LOSS, WIN_20, LOSS_2, EVEN, LOSS, WIN_15])
+const PLAYED = play(FRESH, [LOSS, WIN_20, LOSS_2, NEAR_MISS, LOSS, WIN_15])
 const LONG_LOG = play(
   session(9990),
-  Array.from({ length: 200 }, (_, i) => [LOSS, EVEN, WIN_20, LOSS_2, WIN_30][i % 5])
+  Array.from({ length: 200 }, (_, i) => [LOSS, NEAR_MISS, WIN_20, LOSS_2, WIN_30][i % 5])
 )
 const BROKE = play(session(15), [LOSS])
 
@@ -252,12 +253,6 @@ export const SCENARIOS: Scenario[] = [
     group: 'Game',
     label: 'Win: smallest (15)',
     props: scenario({ game: fakeGame(play(PLAYED, [WIN_15])) })
-  },
-  {
-    id: 'even',
-    group: 'Game',
-    label: 'Break even',
-    props: scenario({ game: fakeGame(play(PLAYED, [EVEN])) })
   },
   {
     id: 'loss',

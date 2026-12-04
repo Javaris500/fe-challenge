@@ -14,11 +14,13 @@ export interface PaytableRule {
 
 /**
  * The brief's examples (3 Green 50, 2 Green + 1 Blue 20, 3 Blue 30,
- * one of each 0) plus three rules we defined. With equally likely symbols this
- * table returns 245/27 ≈ 90.7% of every bet and pays on 12/27 ≈ 44% of spins.
+ * one of each 0) plus two rules we defined. With equally likely symbols this
+ * table returns 215/27 ≈ 79.6% of every bet and pays on 9/27 ≈ 33% of spins,
+ * so a game from 100 credits lasts about 34 spins (median, `yarn simulate`).
  *
- * No rule pays between 0 and the spin cost: a payout of 5 on a 10-credit spin
- * is still a loss that would feel like a win.
+ * Every rule pays more than the spin cost, so every match is a real win:
+ * a payout of 10 (break-even) or 5 on a 10-credit spin would look like a win
+ * without being one.
  */
 export const PAYTABLE: readonly PaytableRule[] = [
   { id: 'three-agent', label: '3 Agents', counts: { agent: 3 }, payout: 50 },
@@ -35,12 +37,6 @@ export const PAYTABLE: readonly PaytableRule[] = [
     label: '2 Agents + 1 Prompt',
     counts: { agent: 2, prompt: 1 },
     payout: 15
-  },
-  {
-    id: 'two-token-one-agent',
-    label: '2 Tokens + 1 Agent',
-    counts: { token: 2, agent: 1 },
-    payout: 10
   }
 ]
 

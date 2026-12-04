@@ -17,8 +17,7 @@ const EXPECTED: Record<string, number> = {
   'token,token,token': 30,
   'prompt,prompt,prompt': 30,
   'agent,agent,token': 20,
-  'agent,agent,prompt': 15,
-  'agent,token,token': 10
+  'agent,agent,prompt': 15
 }
 
 describe('calculatePayout', () => {
@@ -39,7 +38,9 @@ describe('calculatePayout', () => {
 describe('evaluateSpin', () => {
   it('judges the outcome on the net, so getting the bet back is not a win', () => {
     expect(evaluateSpin(['agent', 'agent', 'agent'])).toMatchObject({ net: 40, outcome: 'win' })
-    expect(evaluateSpin(['token', 'agent', 'token'])).toMatchObject({
+    // No rule in the game pays exactly the cost, so check with a one-rule table
+    const evenTable = [{ id: 'even', label: 'Even', counts: { token: 3 }, payout: 10 }]
+    expect(evaluateSpin(['token', 'token', 'token'], 10, evenTable)).toMatchObject({
       net: 0,
       outcome: 'breakEven'
     })
@@ -52,10 +53,10 @@ describe('evaluateSpin', () => {
 })
 
 describe('odds', () => {
-  it('returns 245/27 credits per 10-credit spin (90.7%) and pays on 12 of 27 spins', () => {
+  it('returns 215/27 credits per 10-credit spin (79.6%) and pays on 9 of 27 spins', () => {
     const odds = calculateOdds()
-    expect(odds.expectedPayout).toBeCloseTo(245 / 27, 10)
-    expect(odds.hitRate).toBeCloseTo(12 / 27, 10)
+    expect(odds.expectedPayout).toBeCloseTo(215 / 27, 10)
+    expect(odds.hitRate).toBeCloseTo(9 / 27, 10)
   })
 
   it('maps the random source onto the reels', () => {

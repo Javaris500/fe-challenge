@@ -27,12 +27,12 @@ describe('database', () => {
   it('saves spins with player stats, and ends a game with the balance its spins add up to', () => {
     const { gameId } = startGame(db, playerId, 100)
     recordSpin(db, gameId, ['agent', 'agent', 'agent'], 10, 50) // 140
-    recordSpin(db, gameId, ['token', 'agent', 'token'], 10, 10) // 140, break-even
-    recordSpin(db, gameId, ['agent', 'token', 'prompt'], 10, 0) // 130
+    recordSpin(db, gameId, ['agent', 'prompt', 'agent'], 10, 15) // 145
+    recordSpin(db, gameId, ['agent', 'token', 'prompt'], 10, 0) // 135
 
-    expect(endGame(db, gameId)).toEqual({ gameId, endingBalance: 130 })
-    expect(getLeaderboard(db)[0]).toEqual({ name: 'Ada', highest_balance: 140, total_spins: 3 })
-    expect(getPlayerStats(db, playerId)).toMatchObject({ totalSpins: 3, wins: 1, bestWin: 50 })
+    expect(endGame(db, gameId)).toEqual({ gameId, endingBalance: 135 })
+    expect(getLeaderboard(db)[0]).toEqual({ name: 'Ada', highest_balance: 145, total_spins: 3 })
+    expect(getPlayerStats(db, playerId)).toMatchObject({ totalSpins: 3, wins: 2, bestWin: 50 })
   })
 
   it('rolls back a spin that fails, and refuses spins for an ended game', () => {
