@@ -1,6 +1,7 @@
 import { app, ipcMain } from 'electron'
 import Database from 'better-sqlite3'
 import { join } from 'path'
+import type { LeaderboardEntry, Player, RecordedSpin, StartedGame } from '../shared/api'
 
 // Database instance
 let db: Database.Database | null = null
@@ -92,36 +93,36 @@ export function getDatabase(): Database.Database {
  */
 export function setupIpcHandlers(): void {
   // Get or create player
-  ipcMain.handle('get-or-create-player', (_, playerName: string) => {
+  ipcMain.handle('get-or-create-player', (_, playerName: string): Player => {
     // Check if player exists
-    let player = getDatabase()
-      .prepare('SELECT * FROM players WHERE name = ?')
-      .get(playerName) as any
+    let player = getDatabase().prepare('SELECT * FROM players WHERE name = ?').get(playerName) as
+      | Player
+      | undefined
 
     // If player doesn't exist, create a new one
     if (!player) {
       const result = getDatabase().prepare('INSERT INTO players (name) VALUES (?)').run(playerName)
       player = getDatabase()
         .prepare('SELECT * FROM players WHERE player_id = ?')
-        .get(result.lastInsertRowid)
+        .get(result.lastInsertRowid) as Player
     }
 
     return player
   })
 
   // Start new game
-  ipcMain.handle('start-game', (_, playerId: number, startingBalance: number) => {
+  ipcMain.handle('start-game', (_, playerId: number, startingBalance: number): StartedGame => {
     const result = getDatabase()
       .prepare('INSERT INTO games (player_id, starting_balance) VALUES (?, ?)')
       .run(playerId, startingBalance)
 
-    return { gameId: result.lastInsertRowid }
+    return { gameId: Number(result.lastInsertRowid) }
   })
 
   // Record spin
   ipcMain.handle(
     'record-spin',
-    (_, gameId: number, symbols: string, betAmount: number, winAmount: number) => {
+    (_, gameId: number, symbols: string, betAmount: number, winAmount: number): RecordedSpin => {
       const result = getDatabase()
         .prepare(
           `
@@ -155,13 +156,13 @@ export function setupIpcHandlers(): void {
         )
         .run(gameId, gameId, gameId, gameId, gameId)
 
-      return { spinId: result.lastInsertRowid }
+      return { spinId: Number(result.lastInsertRowid) }
     }
   )
 
   // End game
-  ipcMain.handle('end-game', (_, gameId: number, endingBalance: number) => {
-    return getDatabase()
+  ipcMain.handle('end-game', (_, gameId: number, endingBalance: number): void => {
+    getDatabase()
       .prepare(
         `
       UPDATE games 
@@ -173,7 +174,7 @@ export function setupIpcHandlers(): void {
   })
 
   // Get leaderboard
-  ipcMain.handle('get-leaderboard', () => {
+  ipcMain.handle('get-leaderboard', (): LeaderboardEntry[] => {
     return getDatabase()
       .prepare(
         `
@@ -183,7 +184,7 @@ export function setupIpcHandlers(): void {
       LIMIT 10
     `
       )
-      .all()
+      .all() as LeaderboardEntry[]
   })
 }
 

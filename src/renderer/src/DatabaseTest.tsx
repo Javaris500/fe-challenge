@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
+import type { LeaderboardEntry, Player } from '../../shared/api'
 
 const DatabaseTest = (): React.ReactElement => {
-  const [testPlayer, setTestPlayer] = useState<any | null>(null)
-  const [players, setPlayers] = useState<any[]>([])
+  const [testPlayer, setTestPlayer] = useState<Player | null>(null)
+  const [players, setPlayers] = useState<LeaderboardEntry[]>([])
   const [message, setMessage] = useState('')
   const [testName, setTestName] = useState('TestPlayer')
 
