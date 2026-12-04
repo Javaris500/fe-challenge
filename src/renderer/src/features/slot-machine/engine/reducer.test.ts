@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import type { SpinResult } from '@shared/game'
 import { evaluateSpin } from './payout'
-import { canSpin, gameReducer, initialGameState, type GameAction, type GameState } from './reducer'
+import {
+  canSpin,
+  gameReducer,
+  initialGameState,
+  selectBalanceHistory,
+  type GameAction,
+  type GameState
+} from './reducer'
 
 const JACKPOT = evaluateSpin(['agent', 'agent', 'agent']) // pays 50
 const MISS = evaluateSpin(['agent', 'token', 'prompt']) // pays 0
@@ -35,6 +42,7 @@ describe('gameReducer', () => {
   it('ends the game once credits drop below the spin cost, and refuses further spins', () => {
     const over = run(started, ...Array.from({ length: 10 }, () => spin(MISS)).flat())
     expect(over).toMatchObject({ phase: 'gameOver', credits: 0 })
+    expect(selectBalanceHistory(over)).toEqual([100, 90, 80, 70, 60, 50, 40, 30, 20, 10, 0])
     expect(gameReducer(over, { type: 'SPIN_STARTED', result: JACKPOT })).toBe(over)
   })
 

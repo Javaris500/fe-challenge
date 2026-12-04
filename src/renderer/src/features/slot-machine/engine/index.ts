@@ -17,6 +17,7 @@ export {
   canSpin,
   gameReducer,
   initialGameState,
+  selectBalanceHistory,
   selectSessionSummary,
   sessionNet,
   winRate,

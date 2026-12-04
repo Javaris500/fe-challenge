@@ -3,11 +3,14 @@ import type { LeaderboardEntry } from '@shared/api'
 import type { SessionSummary } from '@shared/game'
 import { formatClock } from '../../../../shared/lib/format'
 import { Button, Dialog } from '../../../../shared/ui'
+import { BalanceChart } from '../BalanceChart/BalanceChart'
 import styles from './GameOverPanel.module.css'
 
 export interface GameOverPanelProps {
   open: boolean
   summary: SessionSummary
+  /** Balance at the start, then after each spin */
+  history: number[]
   /** Top of the leaderboard; the first three are previewed. */
   leaderboard: LeaderboardEntry[]
   onRestart: () => void
@@ -19,6 +22,7 @@ const PREVIEW_ROWS = 3
 export function GameOverPanel({
   open,
   summary,
+  history,
   leaderboard,
   onRestart,
   onOpenLeaderboard
@@ -48,6 +52,8 @@ export function GameOverPanel({
             </div>
           ))}
         </dl>
+
+        <BalanceChart history={history} />
 
         {preview.length > 0 && (
           <ol className={styles.preview} aria-label="Leaderboard preview">

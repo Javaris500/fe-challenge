@@ -1,0 +1,114 @@
+.chart {
+  margin: 0 0 var(--space-6);
+}
+
+.caption {
+  margin-bottom: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-label);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+}
+
+.plot {
+  position: relative;
+  height: var(--size-chart);
+}
+
+.plot svg {
+  display: block;
+  overflow: visible;
+  touch-action: none;
+}
+
+.grid {
+  stroke: var(--color-line);
+  stroke-width: 1;
+}
+
+.tick,
+.label {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  dominant-baseline: middle;
+}
+
+.tick {
+  fill: var(--color-text-muted);
+  text-anchor: end;
+}
+
+.label {
+  fill: var(--color-text);
+  font-weight: var(--weight-bold);
+}
+
+/* A wash under the line, not a solid block */
+.area {
+  fill: var(--color-text);
+  fill-opacity: 0.08;
+}
+
+.line {
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+/* Markers get a ring in the panel colour so they stand off the line */
+.dot,
+.best {
+  stroke: var(--color-surface);
+  stroke-width: 2;
+}
+
+.dot {
+  fill: var(--color-text);
+}
+
+/* The best point was money ahead, so it gets the win colour */
+.best {
+  fill: var(--color-win);
+}
+
+.crosshair {
+  stroke: var(--color-text-muted);
+  stroke-width: 1;
+}
+
+.tooltip {
+  position: absolute;
+  top: calc(-1 * var(--space-2));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-1) var(--space-2);
+  border: var(--border) solid var(--color-line);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.tooltipLabel {
+  font-size: var(--text-2xs);
+  color: var(--color-text-muted);
+}
+
+.tooltipValue {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+}
+
+.axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--space-1);
+  font-size: var(--text-2xs);
+  color: var(--color-text-muted);
+}

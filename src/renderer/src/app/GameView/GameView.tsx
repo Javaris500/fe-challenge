@@ -12,6 +12,7 @@ import {
   ResultBanner,
   SpinButton,
   SymbolTile,
+  selectBalanceHistory,
   useSpinSound,
   type SlotGame
 } from '../../features/slot-machine'
@@ -285,6 +286,7 @@ export function GameView({
       <GameOverPanel
         open={gameOverOpen && isOver}
         summary={summary}
+        history={selectBalanceHistory(state)}
         leaderboard={leaderboard.entries}
         onRestart={game.restart}
         onOpenLeaderboard={openLeaderboard}

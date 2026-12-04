@@ -159,6 +159,11 @@ const LONG_LOG = play(
   Array.from({ length: 200 }, (_, i) => [LOSS, NEAR_MISS, WIN_20, LOSS_2, WIN_30][i % 5])
 )
 const BROKE = play(session(15), [LOSS])
+/** A full game: up to 145, then down to 0 */
+const ARC = play(FRESH, [
+  ...[LOSS, WIN_20, LOSS, WIN_50, LOSS, WIN_15, WIN_30, LOSS, LOSS, LOSS, WIN_20, LOSS],
+  ...[LOSS, LOSS, LOSS, WIN_15, LOSS, LOSS, LOSS, LOSS, WIN_20, LOSS, LOSS, LOSS, LOSS, LOSS, LOSS]
+])
 
 type ScenarioProps = Omit<GameViewProps, 'reducedMotion'>
 
@@ -264,6 +269,12 @@ export const SCENARIOS: Scenario[] = [
     group: 'Game',
     label: 'Cannot afford, then Game Over',
     props: scenario({ game: fakeGame(BROKE) })
+  },
+  {
+    id: 'game-over',
+    group: 'Game',
+    label: 'Game Over after a full game',
+    props: scenario({ game: fakeGame(ARC) })
   },
   {
     id: 'long',

@@ -145,6 +145,15 @@ export function winRate(state: GameState): number {
   return state.totalSpins === 0 ? 0 : state.wins / state.totalSpins
 }
 
+/** The balance before the first spin, then after each one */
+export function selectBalanceHistory(state: GameState): number[] {
+  const history = [state.startingCredits]
+  for (let i = state.runLog.length - 1; i >= 0; i--) {
+    history.push(history[history.length - 1] + state.runLog[i].net)
+  }
+  return history
+}
+
 export function selectSessionSummary(state: GameState, now: number): SessionSummary {
   return {
     credits: state.credits,
