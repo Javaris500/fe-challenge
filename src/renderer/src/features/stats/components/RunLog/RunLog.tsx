@@ -15,10 +15,10 @@ export interface RunLogProps {
 
 export function RunLog({ entries, onClear, actions }: RunLogProps): ReactElement {
   return (
-    <section className={styles.log} aria-label="Run log">
+    <section className={styles.log} aria-label="Spin log">
       <header className={styles.header}>
         <span className={styles.title}>
-          RUN LOG <span className={styles.count}>{entries.length}</span>
+          SPIN LOG <span className={styles.count}>{entries.length}</span>
         </span>
         {entries.length > 0 && (
           <Button variant="link" className={styles.clear} onClick={onClear}>
@@ -30,7 +30,7 @@ export function RunLog({ entries, onClear, actions }: RunLogProps): ReactElement
 
       <div className={styles.scroll}>
         {entries.length === 0 ? (
-          <p className={styles.empty}>No runs yet. Each spin is listed here, newest first.</p>
+          <p className={styles.empty}>No spins yet. Each spin is listed here, newest first.</p>
         ) : (
           <ol className={styles.rows}>
             {entries.map((entry) => (

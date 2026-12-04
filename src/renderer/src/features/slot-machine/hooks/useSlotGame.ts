@@ -38,7 +38,7 @@ export interface SlotGame {
   startSession: () => void
   /** Pick the unfinished game back up, rebuilt from its saved spins */
   resumeSession: () => void
-  /** RUN: take the spin cost and decide the result; the reels then reveal it */
+  /** SPIN: take the spin cost and decide the result; the reels then reveal it */
   spin: () => void
   /** Call when the reels finish revealing (ReelSet's onAllStopped) */
   settleSpin: () => void

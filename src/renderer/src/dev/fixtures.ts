@@ -313,7 +313,7 @@ export const SCENARIOS: Scenario[] = [
   {
     id: 'auto-running',
     group: 'Auto-spin',
-    label: 'Running 3/10',
+    label: 'Auto-spinning 3/10',
     props: scenario({
       game: fakeGame(midSpin(PLAYED, LOSS)),
       autoSpin: fakeAuto({ status: 'running', completed: 3 })

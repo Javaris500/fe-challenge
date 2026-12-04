@@ -54,7 +54,7 @@ export function PaytableDrawer({ open, lastResult, onClose }: PaytableDrawerProp
       </ul>
       <p className={styles.note}>Any order counts. Returns about {RETURN_PERCENT}% over time.</p>
       <p className={styles.note}>
-        Each run costs {SPIN_COST} coins. Net is the payout minus that cost.
+        Each spin costs {SPIN_COST} coins. Net is the payout minus that cost.
       </p>
     </Drawer>
   )
@@ -64,7 +64,7 @@ export interface PaytableStripProps {
   lastResult: SpinResult | null
 }
 
-/** Compact paytable shown under RUN on tall windows. */
+/** Compact paytable shown under SPIN on tall windows. */
 export function PaytableStrip({ lastResult }: PaytableStripProps): ReactElement {
   return (
     <ul className={styles.strip} aria-label="Paytable">

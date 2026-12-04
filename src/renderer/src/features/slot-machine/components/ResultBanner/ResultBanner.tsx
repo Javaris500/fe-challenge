@@ -25,7 +25,7 @@ function toView({ phase, result, bet, note }: ResultBannerProps): View {
   if (phase === 'spinning') {
     return {
       tone: 'muted',
-      tag: 'RUNNING',
+      tag: 'SPINNING',
       lead: 'Reels in motion…',
       amount: '',
       netChip: null,
@@ -35,8 +35,8 @@ function toView({ phase, result, bet, note }: ResultBannerProps): View {
   const cannotAfford = phase === 'gameOver'
   if (!result) {
     if (cannotAfford) {
-      const lead = `A run costs ${bet} coins.`
-      const amount = 'Not enough coins to run.'
+      const lead = `A spin costs ${bet} coins.`
+      const amount = 'Not enough coins to spin.'
       return {
         tone: 'neutral',
         tag: 'HALT',
@@ -49,14 +49,14 @@ function toView({ phase, result, bet, note }: ResultBannerProps): View {
     return {
       tone: 'neutral',
       tag: 'READY',
-      lead: `Each run costs ${bet} coins.`,
+      lead: `Each spin costs ${bet} coins.`,
       amount: '',
       netChip: null,
       live: ''
     }
   }
   const copy = describeResult(result)
-  const extras = [note, cannotAfford ? 'Not enough coins to run again.' : null]
+  const extras = [note, cannotAfford ? 'Not enough coins to spin again.' : null]
     .filter(Boolean)
     .join(' ')
   return {

@@ -5,9 +5,9 @@ import type { AutoSpinStopReason } from './autoSpin'
 export function describeAutoStop(reason: AutoSpinStopReason, auto: AutoSpinState): string | null {
   switch (reason) {
     case 'completed':
-      return `Auto finished: ${auto.completed} of ${auto.total} runs.`
+      return `Auto finished: ${auto.completed} of ${auto.total} spins.`
     case 'stoppedByPlayer':
-      return `Auto stopped after ${auto.completed} of ${auto.total} runs.`
+      return `Auto stopped after ${auto.completed} of ${auto.total} spins.`
     case 'bigWin':
       return 'Auto stopped on a big win.'
     case 'stopLoss':

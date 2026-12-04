@@ -79,7 +79,7 @@ export function Leaderboard({
         )}
 
         {status === 'ready' && entries.length === 0 && (
-          <p className={styles.message}>No scores yet. Finish a run to appear here.</p>
+          <p className={styles.message}>No scores yet. Play a game to appear here.</p>
         )}
 
         {status === 'ready' && entries.length > 0 && (

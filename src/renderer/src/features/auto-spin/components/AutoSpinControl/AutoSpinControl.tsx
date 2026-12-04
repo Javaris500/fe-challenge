@@ -77,7 +77,7 @@ export function AutoSpinControl({
         screenLabel="Auto-spin popover"
       >
         <div className={styles.heading}>AUTO-SPIN</div>
-        <div role="radiogroup" aria-label="Number of runs" className={styles.counts}>
+        <div role="radiogroup" aria-label="Number of spins" className={styles.counts}>
           {AUTO_SPIN_COUNTS.map((count) => (
             <button
               key={count}
@@ -92,7 +92,7 @@ export function AutoSpinControl({
           ))}
         </div>
         <p className={styles.note}>
-          {total} runs cost up to {total * SPIN_COST} coins. You have {credits}.
+          {total} spins cost up to {total * SPIN_COST} coins. You have {credits}.
         </p>
         <label className={styles.field}>
           <span>
@@ -115,7 +115,7 @@ export function AutoSpinControl({
           onClick={handleStart}
           data-autofocus
         >
-          Start {total} runs
+          Start {total} spins
         </Button>
       </Popover>
     </div>

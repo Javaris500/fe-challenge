@@ -10,7 +10,7 @@ export interface SpinButtonProps {
   canSpin: boolean
   /** Auto-spin owns the reels; the button shows AUTO and is disabled. */
   autoActive: boolean
-  onRun: () => void
+  onSpin: () => void
 }
 
 /** The one primary action. A native button, so Space and Enter run a spin when it has focus. */
@@ -19,18 +19,18 @@ export function SpinButton({
   bet,
   canSpin,
   autoActive,
-  onRun
+  onSpin
 }: SpinButtonProps): ReactElement {
   const spinning = phase === 'spinning'
   const disabled = !canSpin || autoActive
-  const label = autoActive ? 'AUTO' : spinning ? 'RUNNING' : 'RUN'
+  const label = autoActive ? 'AUTO' : spinning ? 'SPINNING' : 'SPIN'
 
   return (
     <button
       type="button"
       className={cx(styles.button, spinning && styles.spinning, autoActive && styles.auto)}
       disabled={disabled}
-      onClick={onRun}
+      onClick={onSpin}
       aria-label={`${label}, costs ${bet} coins`}
     >
       <span className={styles.fill} aria-hidden="true" />

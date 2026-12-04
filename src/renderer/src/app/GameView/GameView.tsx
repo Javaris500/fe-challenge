@@ -166,7 +166,7 @@ export function GameView({
 
             <div className={cx(styles.phoneOnly, styles.tabs)}>
               <Button className={styles.tab} onClick={() => setSheet('log')}>
-                <span>Run log</span>
+                <span>Spin log</span>
                 <span className={styles.tabMeta}>{logEntries.length}</span>
               </Button>
               <Button className={styles.tab} onClick={() => setSheet('stats')}>
@@ -179,7 +179,7 @@ export function GameView({
 
             <div className={cx(styles.phoneOnly, styles.recent)} aria-label="Last results">
               <span className={styles.recentLabel}>LAST</span>
-              {recent.length === 0 && <span className={styles.recentEmpty}>No runs yet</span>}
+              {recent.length === 0 && <span className={styles.recentEmpty}>No spins yet</span>}
               {recent.map((entry) => (
                 <span key={entry.spinNumber} className={styles.recentChip}>
                   <span className={styles.recentTiles}>
@@ -202,7 +202,7 @@ export function GameView({
                 bet={SPIN_COST}
                 canSpin={game.canSpin}
                 autoActive={autoActive}
-                onRun={game.spin}
+                onSpin={game.spin}
               />
               <AutoSpinControl
                 auto={auto}
@@ -228,21 +228,21 @@ export function GameView({
           className={styles.rail}
           data-collapsed={railCollapsed}
           data-sheet={sheet ?? 'none'}
-          aria-label="Run log and stats"
+          aria-label="Spin log and stats"
         >
           {railCollapsed ? (
             <button
               type="button"
               className={styles.expand}
               onClick={() => setRailCollapsed(false)}
-              aria-label="Show run log and stats"
+              aria-label="Show spin log and stats"
               aria-expanded={false}
             >
               <span className={styles.expandIcon} aria-hidden="true">
                 ‹
               </span>
               <span className={styles.expandCount}>{logEntries.length}</span>
-              <span className={styles.expandLabel}>RUN LOG · STATS</span>
+              <span className={styles.expandLabel}>SPIN LOG · STATS</span>
             </button>
           ) : (
             <>
@@ -255,7 +255,7 @@ export function GameView({
                       <IconButton
                         className={styles.desktopOnly}
                         bordered
-                        label="Hide run log and stats"
+                        label="Hide spin log and stats"
                         aria-expanded={true}
                         onClick={() => setRailCollapsed(true)}
                       >

@@ -169,7 +169,7 @@ export function AppShell({
         </span>
         <span>{soundLabel}</span>
         <span className={styles.footerEnd}>
-          Space or Enter to run
+          Space or Enter to spin
           <Button
             variant="link"
             className={cx(confirming && styles.armed)}
