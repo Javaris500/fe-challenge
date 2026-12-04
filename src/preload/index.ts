@@ -1,6 +1,6 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
-import type { SlotApi } from '../shared/api'
+import type { SlotApi } from '@shared/api'
 
 const api: SlotApi = {
   getOrCreatePlayer: (playerName: string) => ipcRenderer.invoke('get-or-create-player', playerName),

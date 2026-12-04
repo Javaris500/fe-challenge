@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { LeaderboardEntry, Player } from '../../shared/api'
+import type { LeaderboardEntry, Player } from '@shared/api'
 
 const DatabaseTest = (): React.ReactElement => {
   const [testPlayer, setTestPlayer] = useState<Player | null>(null)

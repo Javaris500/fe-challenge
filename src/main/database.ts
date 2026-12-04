@@ -1,7 +1,7 @@
 import { app, ipcMain } from 'electron'
 import Database from 'better-sqlite3'
 import { join } from 'path'
-import type { LeaderboardEntry, Player, RecordedSpin, StartedGame } from '../shared/api'
+import type { LeaderboardEntry, Player, RecordedSpin, StartedGame } from '@shared/api'
 
 // Database instance
 let db: Database.Database | null = null
