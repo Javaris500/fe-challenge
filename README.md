@@ -81,7 +81,7 @@ A copy with real game data is included at [`database/slotmachine.db`](database/s
 ## How to play
 
 1. **Enter a name**, or pick a saved player. Your scores are saved under that name.
-2. **Press Spin.** Each spin costs **10 coins** a line, and you start with **100**. Play 1 line by default, or pick 3 or 5 from the **lines** button.
+2. **Press Spin.** Each spin costs **10 coins**, and you start with **100**. Play 1 line by default, or pick 3 lines for 35 or 5 lines for 60 from the **lines** button.
 3. **Match symbols** to win coins. Order doesn't matter.
 4. When you can't afford a spin, it's **Game Over**. Press **Restart Game** to start again with 100 coins.
 
@@ -97,26 +97,26 @@ The three symbols carry the brief's colours, plus an icon and a label so colour 
 
 | Combination                          | Brief's equivalent      |   Pays | Net |  Chance |
 | ------------------------------------ | ----------------------- | -----: | --: | ------: |
-| 3 Agents                             | 3 Greens                | **50** | +40 | 1 in 27 |
-| 3 Tokens                             | 3 Blues                 | **30** | +20 | 1 in 27 |
-| 3 Prompts                            |                         | **30** | +20 | 1 in 27 |
-| 2 Agents + 1 Token                   | 2 Greens + 1 Blue       | **20** | +10 |  1 in 9 |
-| 2 Agents + 1 Prompt                  |                         | **15** |  +5 |  1 in 9 |
-| Anything else, including one of each | 1 Green, 1 Blue, 1 Pink |  **0** | −10 |  2 in 3 |
+| 3 Agents                             | 3 Greens                | **50** | +40 | 1 in 33 |
+| 3 Tokens                             | 3 Blues                 | **30** | +20 | 1 in 24 |
+| 3 Prompts                            |                         | **30** | +20 | 1 in 24 |
+| 2 Agents + 1 Token                   | 2 Greens + 1 Blue       | **20** | +10 | 1 in 10 |
+| 2 Agents + 1 Prompt                  |                         | **15** |  +5 | 1 in 10 |
+| Anything else, including one of each | 1 Green, 1 Blue, 1 Pink |  **0** | −10 | 7 in 10 |
 
 Every rule from the brief is implemented exactly. The two blank rows in the middle column are rules this game adds. Every match pays more than the 10-coin cost, so every match is a real win. The paytable in the app shows the same chances, worked out by the engine.
 
 ### Lines
 
-At 1 line the game is exactly the brief's: only the middle row pays. 3 lines add the top and bottom rows, and 5 add both diagonals. Each line costs 10 coins and is scored against the same paytable on its own, so every line count returns the same 79.6%. More lines change the feel, not the value:
+At 1 line the game is exactly the brief's: only the middle row pays. 3 lines add the top and bottom rows, and 5 add both diagonals. Each line is scored against the same paytable on its own, but extra lines cost a bit more than 10 coins each, so more lines pay more often and return less:
 
-| Lines | Cost | Pays something | Comes out ahead | Median game |
-| ----: | ---: | -------------: | --------------: | ----------: |
-|     1 |   10 |          33.3% |           33.3% |    33 spins |
-|     3 |   30 |          70.4% |           28.4% |    14 spins |
-|     5 |   50 |          83.3% |           27.7% |     9 spins |
+| Lines | Cost | Returns | Pays something | Comes out ahead | Median game |
+| ----: | ---: | ------: | -------------: | --------------: | ----------: |
+|     1 |   10 |   74.4% |          31.1% |           31.1% |    29 spins |
+|     3 |   35 |   63.8% |          67.3% |           21.1% |     9 spins |
+|     5 |   60 |   62.0% |          81.4% |           17.4% |     6 spins |
 
-With more lines a spin often pays something and still loses. The game says so: amber is kept for spins that came out ahead, a line that paid on a losing spin is outlined in white, and the banner reads "2 Agents + 1 Prompt paid 15. −15 coins overall." When coins run short the game steps down to the most lines you can afford, and Game Over still means fewer than 10 coins.
+With more lines a spin often pays something and still loses. The game says so: amber is kept for spins that came out ahead, a line that paid on a losing spin is outlined in white, and the banner reads "2 Agents + 1 Prompt paid 15. −20 coins overall." When coins run short the game steps down to the most lines you can afford, and Game Over still means fewer than 10 coins.
 
 ---
 
@@ -155,7 +155,7 @@ With more lines a spin often pays something and still loses. The game says so: a
 - **Spin log**: every spin in the session, newest first, with its symbols and net result.
 - **Balance chart**: Game Over charts the balance across the game, with the best point marked. Hover to see any spin.
 - **Odds in the paytable**: each combination shows how often it hits, from the engine's exact odds.
-- **Paylines**: play 1, 3 or 5 lines at 10 coins each. See [Lines](#lines).
+- **Paylines**: play 1, 3 or 5 lines for 10, 35 or 60 coins. See [Lines](#lines).
 - **Crash recovery**: if the app closes mid-game without quitting cleanly, you're offered your unfinished game on the next launch. It's rebuilt from the saved spins.
 - **Saves that never block play**: spins are saved in the background, in order, with retries. If saving fails you can keep playing, and a **Retry** link appears.
 - **Accessibility**: real buttons and keyboard support, focus trapped in dialogs, results announced to screen readers, and the reduced-motion setting respected.
@@ -267,7 +267,7 @@ stateDiagram-v2
   idle --> idle: RESTARTED
 ```
 
-1. **The result is decided when the spin starts.** `SPIN_STARTED` draws the symbols, works out the payout, and takes the cost (10 coins a line) straight away. That's the brief's "deduct before each spin".
+1. **The result is decided when the spin starts.** `SPIN_STARTED` draws the symbols, works out the payout, and takes the cost (10, 35 or 60 coins) straight away. That's the brief's "deduct before each spin".
 2. **The reels only reveal it.** The animation can't change the outcome, and a second spin is ignored while one is in progress.
 3. **The payout lands when the last reel stops.** `SPIN_SETTLED` adds the winnings, records the spin in the spin log, and moves to `gameOver` if fewer than 10 coins remain.
 
@@ -275,17 +275,17 @@ The reducer is pure, so the whole game can be replayed from a list of results. C
 
 ### Randomness and odds
 
-Each reel picks a symbol independently with equal weights, using `crypto.getRandomValues`. Every spin draws all three rows, middle row first; at 1 line only the middle row is scored. Tests and the simulation use a seeded generator (mulberry32) instead, so their results repeat exactly.
+Each reel picks a symbol independently using `crypto.getRandomValues`. Agents are weighted 9 and the others 10, so an Agent comes up 9 times in 29. Every spin draws all three rows, middle row first; at 1 line only the middle row is scored. Tests and the simulation use a seeded generator (mulberry32) instead, so their results repeat exactly.
 
-There are only 27 possible results on a line, so the odds are exact rather than estimated. For 3 and 5 lines the engine checks all 19,683 grids. At 1 line:
+There are only 27 possible results on a line, each with a known probability, so the odds are exact rather than estimated. For 3 and 5 lines the engine checks all 19,683 grids. At 1 line:
 
 | Measure                                            | Value                                               |
 | -------------------------------------------------- | --------------------------------------------------- |
-| Return to player                                   | **79.6%**, or 215 coins back for every 270 spent    |
-| Spins that pay something                           | **33.3%** (9 of 27)                                 |
-| Spins that come out ahead                          | **33.3%** (9 of 27): every payout beats the cost    |
-| Median game length (`yarn simulate`, 20,000 games) | **33 spins**, with the middle 80% between 15 and 97 |
-| Median best balance in a game                      | **120 coins**                                       |
+| Return to player                                   | **74.4%**                                           |
+| Spins that pay something                           | **31.1%**                                           |
+| Spins that come out ahead                          | **31.1%**: every payout beats the cost              |
+| Median game length (`yarn simulate`, 20,000 games) | **29 spins**, with the middle 80% between 13 and 74 |
+| Median best balance in a game                      | **110 coins**                                       |
 
 A win is judged on the **net**, not the payout. No rule pays 10 or less, because getting your 10 coins back, or 5 of them, would look like a win without being one. An earlier version paid 10 for 2 Tokens + 1 Agent: it made 44% of spins "match" and stretched the median game to 56 spins, with 1 game in 10 lasting more than 236. Removing it brought the game to the numbers above.
 
@@ -366,16 +366,16 @@ Each rule is data, such as `{ agent: 2, token: 1 }`, and the evaluator compares 
 </details>
 
 <details open>
-<summary><b>Equal reel weights and a 79.6% return</b></summary>
+<summary><b>Weighted reels and a 74.4% return</b></summary>
 
-Equal weights give 27 equally likely results, so the odds can be calculated exactly and a reviewer can check them by hand. The paytable was tuned so a game lasts about 33 spins: long enough to enjoy, short enough to reach Game Over in a few minutes. Rather than weighting the reels to make matches rarer, the break-even rule was removed. That kept every rule from the brief as written and kept the odds easy to check. The trade-off is that weighted reels could allow rarer, bigger jackpots, but the odds would be harder to reason about.
+The game started with equal weights and a 79.6% return. It felt too generous, so Agents were made slightly rarer (9 in 29 instead of 1 in 3) rather than cutting any payout: every rule from the brief stays as written, and a game lasts about 29 spins instead of 33. The odds are still exact, because each of the 27 results has a known probability. Extra lines cost a bit more than 10 coins each (35 for 3, 60 for 5), which makes them the harder bet without changing the paytable. The trade-off is that the chances no longer divide evenly, so the paytable shows them rounded, such as 1 in 33.
 
 </details>
 
 <details>
 <summary><b>The main process re-checks everything</b></summary>
 
-The renderer is treated as untrusted. Every IPC argument is validated: name length, positive integer ids, the bet must equal the spin cost, and reels must be three known symbols. The ending balance is calculated from the saved spins, never accepted from the renderer.
+The renderer is treated as untrusted. Every IPC argument is validated: name length, positive integer ids, the bet must be the price of 1, 3 or 5 lines, and reels must be three known symbols. The ending balance is calculated from the saved spins, never accepted from the renderer.
 
 </details>
 
