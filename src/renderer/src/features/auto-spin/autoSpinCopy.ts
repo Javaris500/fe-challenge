@@ -14,6 +14,9 @@ export function describeAutoStop(reason: AutoSpinStopReason, auto: AutoSpinState
       return `Auto stopped: below ${auto.stopBelow ?? 0} coins.`
     case 'cannotAfford':
       return 'Auto stopped: not enough coins.'
+    case 'linesReduced':
+      // The lines note beside it says why
+      return 'Auto stopped.'
     case 'gameOver':
       return null
   }

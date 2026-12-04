@@ -22,6 +22,7 @@ export type AutoSpinStopReason =
   | 'stopLoss'
   | 'gameOver'
   | 'cannotAfford'
+  | 'linesReduced'
 
 export type AutoSpinDecision =
   | { action: 'wait' }
@@ -70,6 +71,10 @@ export function decideAutoSpin(auto: AutoSpinState, game: GameState): AutoSpinDe
   const bigWin = game.lastResult?.lineWins.some((w) => w.payout >= BIG_WIN_PAYOUT) ?? false
   if (auto.completed > 0 && bigWin) {
     return { action: 'stop', reason: 'bigWin' }
+  }
+  // The player chose the bet, so don't carry on at fewer lines without them
+  if (auto.completed > 0 && game.linesReducedFrom !== null) {
+    return { action: 'stop', reason: 'linesReduced' }
   }
   if (auto.completed >= auto.total) return { action: 'stop', reason: 'completed' }
   if (auto.stopBelow !== null && game.credits < auto.stopBelow) {
