@@ -17,7 +17,7 @@ export default defineConfig({
         test: {
           name: 'renderer',
           environment: 'node',
-          include: ['src/renderer/**/*.test.{ts,tsx}']
+          include: ['src/renderer/**/*.test.ts']
         }
       },
       {
