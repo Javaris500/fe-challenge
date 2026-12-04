@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { closeDatabase, openDatabase, type Db } from '../connection'
 import { parseReels, serializeReels } from '../reelsCodec'
 import { closeStaleGames, endGame, getGameBalance, getOpenGame, startGame } from './games'
-import { getLeaderboard, getOrCreatePlayer } from './players'
+import { getLeaderboard, getOrCreatePlayer, getPlayerStats, listPlayers } from './players'
 import { recordSpin } from './spins'
 
 let db: Db
@@ -148,5 +148,46 @@ describe('closeStaleGames', () => {
     expect(isOpen(adaOld)).toBe(false)
     expect(isOpen(adaLatest)).toBe(true)
     expect(isOpen(bobOnly)).toBe(true)
+  })
+})
+
+describe('player stats', () => {
+  it('totals games, spins, wins and best win across games', () => {
+    const g1 = startGame(db, playerId, 100).gameId
+    recordSpin(db, g1, ['agent', 'agent', 'agent'], 10, 50) // win, 140
+    recordSpin(db, g1, ['token', 'agent', 'token'], 10, 10) // break-even, not a win
+    const g2 = startGame(db, playerId, 100).gameId
+    recordSpin(db, g2, ['agent', 'token', 'prompt'], 10, 0) // loss
+
+    expect(getPlayerStats(db, playerId)).toEqual({
+      gamesPlayed: 2,
+      totalSpins: 3,
+      wins: 1,
+      bestWin: 50,
+      highestBalance: 140
+    })
+  })
+
+  it('is all zeros for a player who has not played', () => {
+    expect(getPlayerStats(db, playerId)).toEqual({
+      gamesPlayed: 0,
+      totalSpins: 0,
+      wins: 0,
+      bestWin: 0,
+      highestBalance: 0
+    })
+  })
+
+  it('throws for an unknown player', () => {
+    expect(() => getPlayerStats(db, 9999)).toThrow(/not found/)
+  })
+})
+
+describe('listPlayers', () => {
+  it('lists the most recently played first, then players who never played', () => {
+    const bob = getOrCreatePlayer(db, 'Bob').player_id
+    startGame(db, bob, 100)
+    startGame(db, playerId, 100)
+    expect(listPlayers(db).map((p) => p.name)).toEqual(['Ada', 'Bob', 'Player 1'])
   })
 })

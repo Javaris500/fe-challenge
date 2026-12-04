@@ -3,7 +3,12 @@ import { IPC_CHANNELS } from '@shared/api'
 import type { Reels } from '@shared/game'
 import { getDatabase } from '../db/connection'
 import { endGame, getOpenGame, startGame } from '../db/repositories/games'
-import { getLeaderboard, getOrCreatePlayer } from '../db/repositories/players'
+import {
+  getLeaderboard,
+  getOrCreatePlayer,
+  getPlayerStats,
+  listPlayers
+} from '../db/repositories/players'
 import { recordSpin } from '../db/repositories/spins'
 
 /**
@@ -13,6 +18,12 @@ import { recordSpin } from '../db/repositories/spins'
 export function registerIpcHandlers(): void {
   ipcMain.handle(IPC_CHANNELS.getOrCreatePlayer, (_, name: string) =>
     getOrCreatePlayer(getDatabase(), name)
+  )
+
+  ipcMain.handle(IPC_CHANNELS.listPlayers, () => listPlayers(getDatabase()))
+
+  ipcMain.handle(IPC_CHANNELS.getPlayerStats, (_, playerId: number) =>
+    getPlayerStats(getDatabase(), playerId)
   )
 
   ipcMain.handle(IPC_CHANNELS.startGame, (_, playerId: number, startingBalance: number) =>

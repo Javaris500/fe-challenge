@@ -5,6 +5,8 @@ import { IPC_CHANNELS, type SlotApi } from '@shared/api'
 const api: SlotApi = {
   getOrCreatePlayer: (playerName: string) =>
     ipcRenderer.invoke(IPC_CHANNELS.getOrCreatePlayer, playerName),
+  listPlayers: () => ipcRenderer.invoke(IPC_CHANNELS.listPlayers),
+  getPlayerStats: (playerId) => ipcRenderer.invoke(IPC_CHANNELS.getPlayerStats, playerId),
   startGame: (playerId: number, startingBalance: number) =>
     ipcRenderer.invoke(IPC_CHANNELS.startGame, playerId, startingBalance),
   endGame: (gameId) => ipcRenderer.invoke(IPC_CHANNELS.endGame, gameId),

@@ -13,6 +13,8 @@ export const IPC_CHANNELS = {
   startGame: 'start-game',
   endGame: 'end-game',
   getOpenGame: 'get-open-game',
+  listPlayers: 'list-players',
+  getPlayerStats: 'get-player-stats',
   recordSpin: 'record-spin',
   getLeaderboard: 'get-leaderboard'
 } as const satisfies Record<keyof SlotApi, string>
@@ -29,6 +31,17 @@ export interface LeaderboardEntry {
   name: string
   highest_balance: number
   total_spins: number
+}
+
+/** A player's totals across every game they have played */
+export interface PlayerStats {
+  gamesPlayed: number
+  totalSpins: number
+  /** Spins that came out ahead (payout > bet) */
+  wins: number
+  /** Largest single payout */
+  bestWin: number
+  highestBalance: number
 }
 
 export interface StartedGame {
@@ -64,6 +77,9 @@ export interface RecordedSpin {
 
 export interface SlotApi {
   getOrCreatePlayer: (playerName: string) => Promise<Player>
+  /** Every player, most recently played first */
+  listPlayers: () => Promise<Player[]>
+  getPlayerStats: (playerId: number) => Promise<PlayerStats>
   /** Starts a game and closes any game the player still had open */
   startGame: (playerId: number, startingBalance: number) => Promise<StartedGame>
   /** Closes the game; safe to call twice */
