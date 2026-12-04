@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { closeDatabase, openDatabase, type Db } from '../connection'
-import { closeStaleGames, endGame, getOpenGame, startGame } from './games'
+import { closeOpenGames, closeStaleGames, endGame, getOpenGame, startGame } from './games'
 import { getLeaderboard, getOrCreatePlayer, getPlayerStats } from './players'
 import { recordSpin } from './spins'
 
@@ -64,5 +64,11 @@ describe('database', () => {
     expect(closeStaleGames(db)).toBe(1)
     expect(isOpen(old)).toBe(false)
     expect(isOpen(latest)).toBe(true)
+  })
+
+  it('closes every open game on quit', () => {
+    const { gameId } = startGame(db, playerId, 100)
+    expect(closeOpenGames(db)).toBe(1)
+    expect(isOpen(gameId)).toBe(false)
   })
 })

@@ -112,8 +112,8 @@ export function getOpenGame(db: Db, playerId: number): OpenGame | null {
 }
 
 /**
- * Startup cleanup: close every open game except each player's latest, which
- * stays open so it can be resumed. Returns how many games were closed.
+ * Startup cleanup after a crash: close every open game except each player's
+ * latest, which stays open so it can be resumed. Returns how many games were closed.
  */
 export function closeStaleGames(db: Db): number {
   const stale = db
@@ -129,4 +129,15 @@ export function closeStaleGames(db: Db): number {
     for (const { game_id } of stale) endGame(db, game_id)
   })()
   return stale.length
+}
+
+/** Close every open game. Runs when the app quits, so only a crash leaves a game to resume. */
+export function closeOpenGames(db: Db): number {
+  const open = db.prepare('SELECT game_id FROM games WHERE end_time IS NULL').all() as {
+    game_id: number
+  }[]
+  db.transaction(() => {
+    for (const { game_id } of open) endGame(db, game_id)
+  })()
+  return open.length
 }

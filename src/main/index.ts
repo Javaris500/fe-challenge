@@ -1,8 +1,8 @@
 import { app, BrowserWindow } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer } from '@electron-toolkit/utils'
-import { closeDatabase, openDatabase } from './db/connection'
-import { closeStaleGames } from './db/repositories/games'
+import { closeDatabase, getDatabase, openDatabase } from './db/connection'
+import { closeOpenGames, closeStaleGames } from './db/repositories/games'
 import { registerIpcHandlers } from './ipc/handlers'
 import { createMainWindow } from './window'
 
@@ -19,7 +19,7 @@ app.whenReady().then(() => {
   console.log(`Database path: ${dbPath}`)
   const db = openDatabase(dbPath)
 
-  // Close games left open by older sessions or a crash; each player's latest stays resumable
+  // Close games a crash left open; each player's latest stays resumable
   const closed = closeStaleGames(db)
   if (closed > 0) console.log(`Closed ${closed} stale game(s)`)
 
@@ -40,8 +40,14 @@ app.on('window-all-closed', () => {
   }
 })
 
-// Close the database on every quit path (including Cmd+Q on macOS), so SQLite
+// On every quit path (including Cmd+Q on macOS): end any game in progress with
+// the balance its saved spins add up to, then close the database so SQLite
 // checkpoints the WAL file back into slotmachine.db.
 app.on('will-quit', () => {
+  try {
+    closeOpenGames(getDatabase())
+  } catch (error) {
+    console.error('Could not close open games on quit', error)
+  }
   closeDatabase()
 })

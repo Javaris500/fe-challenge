@@ -61,7 +61,7 @@ export interface SavedSpin {
   payout: number
 }
 
-/** A game that was never closed (the app quit or crashed mid-session) */
+/** A game that was never closed because the app crashed mid-session */
 export interface OpenGame {
   gameId: number
   startingBalance: number
@@ -84,7 +84,7 @@ export interface SlotApi {
   startGame: (playerId: number, startingBalance: number) => Promise<StartedGame>
   /** Closes the game; safe to call twice */
   endGame: (gameId: number) => Promise<EndedGame>
-  /** The player's open game, for Resume, or null */
+  /** The player's unfinished game (left by a crash), for Resume, or null */
   getOpenGame: (playerId: number) => Promise<OpenGame | null>
   recordSpin: (gameId: number, reels: Reels, bet: number, payout: number) => Promise<RecordedSpin>
   getLeaderboard: () => Promise<LeaderboardEntry[]>

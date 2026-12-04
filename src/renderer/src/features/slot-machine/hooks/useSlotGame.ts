@@ -44,7 +44,7 @@ export interface SlotGame {
   settleSpin: () => void
   /** Restart Game: close this session and start a new one */
   restart: () => void
-  /** Back to the player gate; the current game stays open to resume later */
+  /** Back to the player gate; the game stays open until the app quits or this player starts again */
   switchPlayer: () => void
   /** Try failed saves again */
   retrySaves: () => void
