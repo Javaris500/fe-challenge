@@ -105,6 +105,8 @@ export function GameView({
     ? `Down to ${state.lines} ${state.lines === 1 ? 'line' : 'lines'} to fit your coins.`
     : null
   const note = [autoNote, linesNote].filter(Boolean).join(' ') || null
+  // After a step-down, keep showing the spin at the lines it was played with
+  const shownLines = state.linesReducedFrom ?? state.lines
   const playerName = game.player?.name ?? ''
 
   // Clear log only hides rows; nothing is deleted
@@ -156,7 +158,7 @@ export function GameView({
               <ReelSet
                 phase={state.phase}
                 grid={state.grid}
-                rows={state.lines > 1 ? 3 : 1}
+                rows={shownLines > 1 ? 3 : 1}
                 reducedMotion={reducedMotion}
                 lineWins={state.lastResult?.lineWins}
                 ahead={won}
