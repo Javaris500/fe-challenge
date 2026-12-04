@@ -2,7 +2,7 @@
  * The IPC contract. Main, preload and the renderer all import these types,
  * so a change here is type-checked on every side.
  */
-import type { Reels } from './game'
+import type { Grid, Reels } from './game'
 
 export const IPC_CHANNELS = {
   getOrCreatePlayer: 'get-or-create-player',
@@ -50,8 +50,11 @@ export interface EndedGame {
 
 export interface SavedSpin {
   reels: Reels
+  /** SPIN_COST per line played */
   bet: number
   payout: number
+  /** Null for spins saved before lines existed */
+  grid: Grid | null
 }
 
 /** A game left open by a crash */
@@ -79,6 +82,12 @@ export interface SlotApi {
   endGame: (gameId: number) => Promise<EndedGame>
   /** The game a crash left open, if any */
   getOpenGame: (playerId: number) => Promise<OpenGame | null>
-  recordSpin: (gameId: number, reels: Reels, bet: number, payout: number) => Promise<RecordedSpin>
+  recordSpin: (
+    gameId: number,
+    reels: Reels,
+    bet: number,
+    payout: number,
+    grid: Grid | null
+  ) => Promise<RecordedSpin>
   getLeaderboard: () => Promise<LeaderboardEntry[]>
 }

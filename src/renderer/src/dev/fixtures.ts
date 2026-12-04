@@ -147,7 +147,7 @@ const OPEN_GAME: OpenGame = {
   startedAt: '2026-12-02T18:30:00Z',
   spins: [LOSS, WIN_20, NEAR_MISS].map((reels) => {
     const result = evaluateSpin(reels)
-    return { reels, bet: result.bet, payout: result.payout }
+    return { reels, bet: result.bet, payout: result.payout, grid: null }
   })
 }
 

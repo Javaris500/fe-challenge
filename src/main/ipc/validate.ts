@@ -1,4 +1,4 @@
-import { SPIN_COST, type Reels, type SymbolId } from '@shared/game'
+import { LINE_OPTIONS, SPIN_COST, type Grid, type Reels, type SymbolId } from '@shared/game'
 
 /**
  * TypeScript types don't survive the IPC boundary, so main checks every
@@ -37,9 +37,12 @@ export function credits(value: unknown, label: string): number {
   return value as number
 }
 
+const BETS = LINE_OPTIONS.map((lines) => lines * SPIN_COST)
+
+/** The spin cost times 1, 3 or 5 lines */
 export function bet(value: unknown): number {
-  if (value !== SPIN_COST) fail('Bet', `must be ${SPIN_COST}`, value)
-  return SPIN_COST
+  if (!BETS.includes(value as number)) fail('Bet', `must be one of ${BETS.join(', ')}`, value)
+  return value as number
 }
 
 export function reels(value: unknown): Reels {
@@ -51,4 +54,13 @@ export function reels(value: unknown): Reels {
     fail('Reels', `must be 3 of ${SYMBOL_IDS.join(', ')}`, value)
   }
   return [...value] as Reels
+}
+
+/** Optional. When given, its middle row must be the reels that were sent. */
+export function grid(value: unknown, middle: Reels): Grid | null {
+  if (value === null || value === undefined) return null
+  if (!Array.isArray(value) || value.length !== 3) fail('Grid', 'must be 3 rows', value)
+  const rows = value.map((row) => reels(row)) as Grid
+  if (rows[1].join() !== middle.join()) fail('Grid', 'middle row must match the reels', value)
+  return rows
 }

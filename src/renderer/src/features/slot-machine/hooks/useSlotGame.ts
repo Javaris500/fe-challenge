@@ -120,7 +120,7 @@ export function useSlotGame(options: UseSlotGameOptions = {}): SlotGame {
       // Time this sitting, not the hours since the crash
       startedAt: now(),
       startingCredits: resumable.startingBalance,
-      spins: resumable.spins.map((s) => restoreSpin(s.reels, s.bet, s.payout))
+      spins: resumable.spins.map((s) => restoreSpin(s.reels, s.bet, s.payout, s.grid))
     })
   }, [resumable, send, now])
 
@@ -137,7 +137,7 @@ export function useSlotGame(options: UseSlotGameOptions = {}): SlotGame {
     const gameId = gameIdRef.current
     if (gameId) {
       queue.enqueue(async () =>
-        api.recordSpin(await gameId, result.reels, result.bet, result.payout)
+        api.recordSpin(await gameId, result.reels, result.bet, result.payout, result.grid)
       )
     }
     if (next.phase === 'gameOver') closeGameInDb()

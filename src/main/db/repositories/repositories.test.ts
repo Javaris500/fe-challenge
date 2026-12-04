@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import type { Grid } from '@shared/game'
 import { closeDatabase, openDatabase, type Db } from '../connection'
 import { closeOpenGames, closeStaleGames, endGame, getOpenGame, startGame } from './games'
 import { getLeaderboard, getOrCreatePlayer, getPlayerStats } from './players'
@@ -55,6 +56,22 @@ describe('database', () => {
       startingBalance: 100,
       spins: [{ reels: ['agent', 'token', 'prompt'], bet: 10, payout: 0 }]
     })
+  })
+
+  it('stores a multi-line spin with its grid, and returns both for resume', () => {
+    const { gameId } = startGame(db, playerId, 100)
+    const grid: Grid = [
+      ['token', 'token', 'token'],
+      ['agent', 'agent', 'prompt'],
+      ['agent', 'prompt', 'agent']
+    ]
+    recordSpin(db, gameId, grid[1], 30, 60, grid)
+    recordSpin(db, gameId, ['agent', 'token', 'prompt'], 10, 0)
+    expect(getOpenGame(db, playerId)?.spins).toEqual([
+      { reels: grid[1], bet: 30, payout: 60, grid },
+      { reels: ['agent', 'token', 'prompt'], bet: 10, payout: 0, grid: null }
+    ])
+    expect(endGame(db, gameId).endingBalance).toBe(120)
   })
 
   it("closes games left open by a crash on startup, except each player's latest", () => {

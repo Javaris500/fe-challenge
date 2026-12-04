@@ -41,14 +41,17 @@ export function registerIpcHandlers(): void {
 
   ipcMain.handle(
     IPC_CHANNELS.recordSpin,
-    (_, gameId: unknown, reels: unknown, bet: unknown, payout: unknown) =>
-      recordSpin(
+    (_, gameId: unknown, reels: unknown, bet: unknown, payout: unknown, grid: unknown) => {
+      const middle = valid.reels(reels)
+      return recordSpin(
         getDatabase(),
         valid.id(gameId, 'Game id'),
-        valid.reels(reels),
+        middle,
         valid.bet(bet),
-        valid.credits(payout, 'Payout')
+        valid.credits(payout, 'Payout'),
+        valid.grid(grid, middle)
       )
+    }
   )
 
   ipcMain.handle(IPC_CHANNELS.getLeaderboard, () => getLeaderboard(getDatabase()))

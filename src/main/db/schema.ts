@@ -45,6 +45,11 @@ const MIGRATIONS: ReadonlyArray<(db: Db) => void> = [
     db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_players_name ON players (name)')
     db.exec('CREATE INDEX IF NOT EXISTS idx_games_player_open ON games (player_id, end_time)')
     db.exec('CREATE INDEX IF NOT EXISTS idx_spins_game ON spins (game_id)')
+  },
+
+  // 3: the full grid for multi-line spins. Older spins keep NULL: they were 1 line.
+  (db): void => {
+    db.exec('ALTER TABLE spins ADD COLUMN grid TEXT')
   }
 ]
 

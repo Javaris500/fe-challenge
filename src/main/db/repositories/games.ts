@@ -1,6 +1,6 @@
 import type { EndedGame, OpenGame, SavedSpin, StartedGame } from '@shared/api'
 import type { Db } from '../connection'
-import { parseReels } from '../reelsCodec'
+import { parseGrid, parseReels } from '../reelsCodec'
 
 /** SQLite's CURRENT_TIMESTAMP is UTC 'YYYY-MM-DD HH:MM:SS'; make it ISO 8601 */
 function toIso(sqliteTimestamp: string): string {
@@ -77,7 +77,7 @@ export function getOpenGame(db: Db, playerId: number): OpenGame | null {
 
   const rows = db
     .prepare(
-      `SELECT spin_id, symbols, bet_amount, win_amount
+      `SELECT spin_id, symbols, bet_amount, win_amount, grid
        FROM spins WHERE game_id = ? ORDER BY spin_id`
     )
     .all(game.game_id) as {
@@ -85,6 +85,7 @@ export function getOpenGame(db: Db, playerId: number): OpenGame | null {
     symbols: string
     bet_amount: number
     win_amount: number
+    grid: string | null
   }[]
 
   const spins: SavedSpin[] = []
@@ -94,7 +95,12 @@ export function getOpenGame(db: Db, playerId: number): OpenGame | null {
       console.warn(`Skipping spin ${row.spin_id}: unreadable symbols "${row.symbols}"`)
       continue
     }
-    spins.push({ reels, bet: row.bet_amount, payout: row.win_amount })
+    spins.push({
+      reels,
+      bet: row.bet_amount,
+      payout: row.win_amount,
+      grid: parseGrid(row.grid)
+    })
   }
 
   return {

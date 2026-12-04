@@ -1,7 +1,7 @@
 import type { RecordedSpin } from '@shared/api'
-import type { Reels } from '@shared/game'
+import type { Grid, Reels } from '@shared/game'
 import type { Db } from '../connection'
-import { serializeReels } from '../reelsCodec'
+import { serializeGrid, serializeReels } from '../reelsCodec'
 import { getGameBalance } from './games'
 
 /** Saves the spin and updates the player's stats in one transaction */
@@ -10,7 +10,8 @@ export function recordSpin(
   gameId: number,
   reels: Reels,
   bet: number,
-  payout: number
+  payout: number,
+  grid: Grid | null = null
 ): RecordedSpin {
   return db.transaction((): RecordedSpin => {
     const game = db.prepare('SELECT end_time FROM games WHERE game_id = ?').get(gameId) as
@@ -21,10 +22,10 @@ export function recordSpin(
 
     const result = db
       .prepare(
-        `INSERT INTO spins (game_id, symbols, bet_amount, win_amount)
-         VALUES (?, ?, ?, ?)`
+        `INSERT INTO spins (game_id, symbols, bet_amount, win_amount, grid)
+         VALUES (?, ?, ?, ?, ?)`
       )
-      .run(gameId, serializeReels(reels), bet, payout)
+      .run(gameId, serializeReels(reels), bet, payout, grid && serializeGrid(grid))
 
     db.prepare(
       `UPDATE players
