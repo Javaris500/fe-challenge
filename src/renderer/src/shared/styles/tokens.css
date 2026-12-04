@@ -48,7 +48,7 @@
   --text-5xl: 36px;
   --text-display-sm: 40px;
   --text-display: 56px;
-  --text-tile-emoji: clamp(34px, 8vw, 76px);
+  --text-tile-icon: clamp(34px, 8vw, 76px);
 
   /* Type: weight, leading, tracking */
   --weight-regular: 400;

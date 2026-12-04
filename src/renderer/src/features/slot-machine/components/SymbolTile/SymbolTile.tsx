@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactElement } from 'react'
 import { SYMBOLS, type SymbolId } from '@shared/game'
 import { cx } from '../../../../shared/lib/format'
+import { SymbolIcon } from './SymbolIcon'
 import styles from './SymbolTile.module.css'
 
 export interface SymbolTileProps {
@@ -9,7 +10,7 @@ export interface SymbolTileProps {
   size?: 'reel' | 'chipLg' | 'chip' | 'chipSm' | 'bar'
 }
 
-/** Colour + emoji + word, all read from the SYMBOLS map. */
+/** Colour + icon + word: colour is never the only signal. */
 export function SymbolTile({ symbol, size = 'reel' }: SymbolTileProps): ReactElement {
   const def = SYMBOLS[symbol]
   const paint: CSSProperties = { background: `var(${def.colorToken})` }
@@ -18,8 +19,8 @@ export function SymbolTile({ symbol, size = 'reel' }: SymbolTileProps): ReactEle
     return (
       <div className={styles.tile}>
         <div className={styles.face} style={paint}>
-          <span className={styles.emoji} aria-hidden="true">
-            {def.emoji}
+          <span className={styles.icon}>
+            <SymbolIcon symbol={symbol} />
           </span>
           <span className={styles.label}>{def.label}</span>
         </div>
@@ -29,7 +30,7 @@ export function SymbolTile({ symbol, size = 'reel' }: SymbolTileProps): ReactEle
 
   return (
     <span className={cx(styles.swatch, styles[size])} style={paint} title={def.label}>
-      {size !== 'bar' && <span aria-hidden="true">{def.emoji}</span>}
+      {size !== 'bar' && <SymbolIcon symbol={symbol} />}
       <span className="sr-only">{def.label}</span>
     </span>
   )

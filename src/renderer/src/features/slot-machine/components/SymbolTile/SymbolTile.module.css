@@ -18,12 +18,12 @@
   color: var(--color-ink);
 }
 
-.emoji {
-  font-size: var(--text-tile-emoji);
-  line-height: var(--leading-tight);
+.icon {
+  display: flex;
+  font-size: var(--text-tile-icon);
 }
 
-/* Dark band so the word reads on any tile colour and any emoji font. */
+/* Dark band so the word reads on any tile colour. */
 .label {
   padding: var(--space-0-5) var(--space-2);
   border-radius: var(--radius-sm);
@@ -42,6 +42,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  color: var(--color-ink);
   line-height: var(--leading-none);
 }
 

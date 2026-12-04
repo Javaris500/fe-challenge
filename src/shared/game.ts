@@ -21,16 +21,15 @@ export type Outcome = 'win' | 'breakEven' | 'loss'
 export interface SymbolDef {
   id: SymbolId
   label: string
-  emoji: string
   /** CSS custom property defined in tokens.css */
   colorToken: string
 }
 
-/** Each symbol is colour + emoji + word, so colour is never the only signal */
+/** Each symbol is colour + icon + word, so colour is never the only signal (icons: renderer SymbolIcon) */
 export const SYMBOLS: Record<SymbolId, SymbolDef> = {
-  agent: { id: 'agent', label: 'Agent', emoji: '🤖', colorToken: '--color-symbol-agent' },
-  token: { id: 'token', label: 'Token', emoji: '🔷', colorToken: '--color-symbol-token' },
-  prompt: { id: 'prompt', label: 'Prompt', emoji: '💬', colorToken: '--color-symbol-prompt' }
+  agent: { id: 'agent', label: 'Agent', colorToken: '--color-symbol-agent' },
+  token: { id: 'token', label: 'Token', colorToken: '--color-symbol-token' },
+  prompt: { id: 'prompt', label: 'Prompt', colorToken: '--color-symbol-prompt' }
 }
 
 export interface SpinResult {
