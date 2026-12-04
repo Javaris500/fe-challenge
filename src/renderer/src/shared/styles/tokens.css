@@ -1,0 +1,189 @@
+/* Agent Forge design tokens. Every value used in component CSS comes from here. */
+:root {
+  /* Colour: neutrals (one hue family so the dark surfaces read as one material) */
+  --color-bg: oklch(0.17 0.03 262);
+  --color-tray: oklch(0.13 0.03 262);
+  --color-surface: oklch(0.205 0.03 262);
+  --color-raised: oklch(0.225 0.03 262);
+  --color-raised-hover: oklch(0.28 0.03 262);
+  --color-raised-active: oklch(0.2 0.03 262);
+  --color-line: oklch(0.31 0.03 262);
+  --color-line-soft: oklch(0.26 0.03 262);
+  --color-text: oklch(0.96 0.008 262);
+  --color-text-muted: oklch(0.74 0.025 262);
+  --color-ink: oklch(0.18 0.03 262);
+  --color-white: oklch(1 0 0);
+
+  /* Colour: symbols (similar lightness so no symbol looks more valuable) */
+  --color-symbol-agent: oklch(0.84 0.19 150);
+  --color-symbol-token: oklch(0.8 0.12 235);
+  --color-symbol-prompt: oklch(0.8 0.14 352);
+
+  /* Colour: meaning. Amber is reserved for net-positive results. */
+  --color-win: oklch(0.84 0.15 82);
+  --color-win-glow: oklch(0.84 0.15 82 / 0.55);
+  --color-ok: oklch(0.84 0.19 150);
+  --color-primary-edge: oklch(0.62 0.03 262);
+  --color-scrim: oklch(0.1 0.03 262 / 0.55);
+  --color-scrim-strong: oklch(0.1 0.03 262 / 0.7);
+  --color-highlight: oklch(1 0 0 / 0.07);
+  --color-tile-highlight: oklch(1 0 0 / 0.4);
+  --color-tile-shade: oklch(0.18 0.03 262 / 0.22);
+  --color-flash: oklch(1 0 0 / 0.55);
+
+  /* Type: families (system only; the app runs offline) */
+  --font-sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* Type: scale */
+  --text-2xs: 11px;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 15px;
+  --text-lg: 16px;
+  --text-xl: 18px;
+  --text-2xl: 20px;
+  --text-3xl: 22px;
+  --text-4xl: 32px;
+  --text-5xl: 36px;
+  --text-display-sm: 40px;
+  --text-display: 56px;
+  --text-tile-emoji: clamp(34px, 8vw, 76px);
+
+  /* Type: weight, leading, tracking */
+  --weight-regular: 400;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --leading-none: 1;
+  --leading-tight: 1.1;
+  --leading-snug: 1.2;
+  --leading-normal: 1.4;
+  --tracking-tight: -0.02em;
+  --tracking-wide: 0.1em;
+  --tracking-label: 0.14em;
+  --tracking-brand: 0.18em;
+
+  /* Spacing: 4px base */
+  --space-0-5: 2px;
+  --space-0-75: 3px;
+  --space-1: 4px;
+  --space-1-5: 6px;
+  --space-2: 8px;
+  --space-2-5: 10px;
+  --space-3: 12px;
+  --space-3-5: 14px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Radius */
+  --radius-xs: 2px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-2xl: 14px;
+  --radius-3xl: 16px;
+  --radius-tray: 24px;
+  --radius-full: 999px;
+
+  /* Sizes: controls and layout */
+  --size-touch: 44px;
+  --size-control: 48px;
+  --size-control-lg: 56px;
+  --size-input: 52px;
+  --size-header: 52px;
+  --size-banner: 52px;
+  --size-row: 44px;
+  --size-row-lg: 48px;
+  --size-rail: 320px;
+  --size-rail-collapsed: 52px;
+  --size-drawer: 380px;
+  --size-dialog: 440px;
+  --size-dialog-wide: 560px;
+  --size-popover: 300px;
+  --size-menu: 220px;
+  --size-gate: 400px;
+  --size-stage-max: 840px;
+  --size-stage-chrome: 330px;
+  --stage-ratio: 3;
+  --size-sheet-max: 75dvh;
+  --size-paytable-sheet: 85dvh;
+  --size-name-max: 140px;
+
+  /* Sizes: small parts */
+  --size-badge: 28px;
+  --size-badge-lg: 32px;
+  --size-pill: 24px;
+  --size-chip-sm: 20px;
+  --size-chip: 24px;
+  --size-chip-lg: 28px;
+  --size-dot: 8px;
+  --size-bar-w: 10px;
+  --size-bar-h: 14px;
+  --size-brand-w: 8px;
+  --size-notch-w: 4px;
+  --size-notch-h: 28px;
+  --size-col-best: 96px;
+  --size-col-spins: 64px;
+  --size-skeleton: 12px;
+
+  /* Borders and focus */
+  --border: 1px;
+  --border-thick: 1.5px;
+  --ring: 2px;
+  --ring-offset: 2px;
+  --ring-offset-lg: 3px;
+  --ring-win: 4px;
+  --underline-offset: 3px;
+
+  /* Depth */
+  --shadow-raised: inset 0 1px 0 var(--color-highlight);
+  --shadow-tile: inset 0 2px 0 var(--color-tile-highlight), inset 0 -4px 0 var(--color-tile-shade);
+  --shadow-primary: 0 4px 0 var(--color-primary-edge);
+  --shadow-primary-pressed: 0 1px 0 var(--color-primary-edge);
+  --shadow-menu: 0 12px 32px var(--color-scrim-strong);
+  --shadow-popover: 0 16px 40px var(--color-scrim-strong);
+  --shadow-win: inset 0 0 0 var(--ring-win) var(--color-win), 0 0 28px var(--color-win-glow);
+  --press-primary: 3px;
+  --press: 1px;
+  --blur-motion: 2px;
+  --rise: -18px;
+  --opacity-disabled: 0.45;
+  --opacity-fill: 0.22;
+
+  /* Motion: durations. Nothing loops while idle. */
+  --dur-press: 100ms;
+  --dur-hover: 120ms;
+  --dur-fade: 200ms;
+  --dur-ring: 240ms;
+  --dur-flash: 260ms;
+  --dur-count: 500ms;
+  --dur-delta: 900ms;
+  --dur-delta-delay: 300ms;
+  --dur-reel-base: 900ms;
+  --dur-reel-stagger: 400ms;
+
+  /* Motion: easings */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --ease-reel: cubic-bezier(0.2, 0.85, 0.3, 1.012);
+  --ease-linear: linear;
+
+  /* Layers */
+  --z-popover-scrim: 9;
+  --z-popover: 10;
+  --z-sheet-scrim: 20;
+  --z-sheet: 21;
+  --z-drawer-scrim: 30;
+  --z-drawer: 31;
+  --z-dialog: 40;
+  --z-dialog-top: 50;
+  --z-gate: 60;
+  --z-dev: 100;
+
+  /* Breakpoints. Custom properties cannot be read inside @media, so these are
+     the reference values; each media query repeats them with a comment. */
+  --bp-narrow: 720px;
+  --bp-tall: 800px;
+}

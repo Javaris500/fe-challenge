@@ -1,0 +1,36 @@
+.iconButton {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-touch);
+  height: var(--size-touch);
+  border: var(--border) solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  font-size: var(--text-2xl);
+  line-height: var(--leading-none);
+  cursor: pointer;
+  transition:
+    background var(--dur-hover) var(--ease-out),
+    transform var(--dur-press) var(--ease-out);
+}
+
+.iconButton:hover {
+  background: var(--color-line-soft);
+}
+
+.iconButton:active {
+  transform: translateY(var(--press));
+}
+
+.bordered {
+  background: var(--color-raised);
+  border-color: var(--color-line);
+  box-shadow: var(--shadow-raised);
+  font-size: var(--text-lg);
+}
+
+.bordered:hover {
+  background: var(--color-raised-hover);
+}

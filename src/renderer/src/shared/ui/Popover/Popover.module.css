@@ -1,0 +1,46 @@
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-popover-scrim);
+}
+
+.panel {
+  position: absolute;
+  right: 0;
+  z-index: var(--z-popover);
+  display: flex;
+  flex-direction: column;
+  max-width: calc(100vw - var(--space-8));
+  background: var(--color-surface);
+  border: var(--border) solid var(--color-line);
+  animation: enter var(--dur-fade) var(--ease-out);
+}
+
+.md {
+  width: var(--size-popover);
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-popover);
+}
+
+.sm {
+  width: var(--size-menu);
+  padding: var(--space-1);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-menu);
+}
+
+.above {
+  bottom: calc(100% + var(--space-2));
+}
+
+.below {
+  top: calc(100% + var(--space-1));
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+  }
+}
