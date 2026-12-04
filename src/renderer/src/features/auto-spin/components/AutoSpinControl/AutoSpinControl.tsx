@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { ChangeEvent, ReactElement } from 'react'
-import { SPIN_COST, type AutoSpinState } from '@shared/game'
+import type { AutoSpinState } from '@shared/game'
 import { cx } from '../../../../shared/lib/format'
 import { Button, Popover } from '../../../../shared/ui'
 import { AUTO_SPIN_COUNTS, BIG_WIN_PAYOUT, type AutoSpinCount } from '../../autoSpin'
@@ -9,6 +9,8 @@ import styles from './AutoSpinControl.module.css'
 export interface AutoSpinControlProps {
   auto: AutoSpinState
   credits: number
+  /** What each spin costs at the current lines */
+  bet: number
   /** False while a spin is running or the player cannot afford one. */
   canOpen: boolean
   onOpen: () => void
@@ -21,6 +23,7 @@ export interface AutoSpinControlProps {
 export function AutoSpinControl({
   auto,
   credits,
+  bet,
   canOpen,
   onOpen,
   onCancel,
@@ -92,7 +95,7 @@ export function AutoSpinControl({
           ))}
         </div>
         <p className={styles.note}>
-          {total} spins cost up to {total * SPIN_COST} coins. You have {credits}.
+          {total} spins cost up to {total * bet} coins. You have {credits}.
         </p>
         <label className={styles.field}>
           <span>
@@ -107,7 +110,9 @@ export function AutoSpinControl({
             placeholder="No limit"
           />
         </label>
-        <p className={styles.note}>Also stops on Game Over or a win of {BIG_WIN_PAYOUT} or more.</p>
+        <p className={styles.note}>
+          Also stops on Game Over or when a line pays {BIG_WIN_PAYOUT} or more.
+        </p>
         <Button
           variant="primary"
           block

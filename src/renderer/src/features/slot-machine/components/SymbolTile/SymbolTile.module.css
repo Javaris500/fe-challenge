@@ -36,6 +36,28 @@
   text-transform: uppercase;
 }
 
+/* A third of a reel: icon and word side by side */
+.row {
+  aspect-ratio: 3;
+}
+
+.row .face {
+  flex-direction: row;
+  gap: var(--space-2);
+  border-radius: var(--radius-lg);
+}
+
+.row .icon {
+  font-size: var(--text-tile-icon-row);
+}
+
+/* Shape still tells the symbols apart once the word is gone */
+@media (max-width: 719.98px) {
+  .row .label {
+    display: none;
+  }
+}
+
 .swatch {
   position: relative;
   flex: none;

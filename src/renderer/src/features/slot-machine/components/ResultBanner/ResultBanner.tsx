@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react'
-import type { Phase, SpinResult } from '@shared/game'
+import { SPIN_COST, type Phase, type SpinResult } from '@shared/game'
 import { cx } from '../../../../shared/lib/format'
 import { isJackpot } from '../../engine'
 import { describeResult } from '../../resultCopy'
@@ -8,8 +8,10 @@ import styles from './ResultBanner.module.css'
 export interface ResultBannerProps {
   phase: Phase
   result: SpinResult | null
+  /** What the next spin costs: SPIN_COST per line */
   bet: number
-  /** Why auto-spin ended, if it just did. */
+  lines: number
+  /** Short notes shown after the result, e.g. why auto-spin ended. */
   note: string | null
 }
 
@@ -22,7 +24,7 @@ interface View {
   live: string
 }
 
-function toView({ phase, result, bet, note }: ResultBannerProps): View {
+function toView({ phase, result, bet, lines, note }: ResultBannerProps): View {
   if (phase === 'spinning') {
     return {
       tone: 'muted',
@@ -36,7 +38,7 @@ function toView({ phase, result, bet, note }: ResultBannerProps): View {
   const cannotAfford = phase === 'gameOver'
   if (!result) {
     if (cannotAfford) {
-      const lead = `A spin costs ${bet} coins.`
+      const lead = `A spin costs ${SPIN_COST} coins.`
       const amount = 'Not enough coins to spin.'
       return {
         tone: 'neutral',
@@ -50,7 +52,10 @@ function toView({ phase, result, bet, note }: ResultBannerProps): View {
     return {
       tone: 'neutral',
       tag: 'READY',
-      lead: `Each spin costs ${bet} coins.`,
+      lead:
+        lines > 1
+          ? `${lines} lines: each spin costs ${bet} coins.`
+          : `Each spin costs ${bet} coins.`,
       amount: '',
       netChip: null,
       live: ''

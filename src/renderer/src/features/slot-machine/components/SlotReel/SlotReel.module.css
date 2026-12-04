@@ -44,6 +44,25 @@
   transition: box-shadow var(--dur-ring) var(--ease-out);
 }
 
+/* Three rows: each cell is a third of the window, and winning cells light up */
+.cell {
+  position: relative;
+  flex: none;
+}
+
+.cellWin::after {
+  content: '';
+  position: absolute;
+  inset: var(--space-0-75);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-win);
+  pointer-events: none;
+}
+
+.cellPaid::after {
+  box-shadow: var(--shadow-paid);
+}
+
 /* Jackpot: each tile pops and bursts with light in turn, once */
 .jackpot {
   animation: pop var(--dur-burst) var(--ease-out) calc(var(--reel-index) * var(--dur-burst-stagger))

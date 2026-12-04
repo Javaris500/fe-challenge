@@ -1,11 +1,12 @@
 import type { LeaderboardEntry, OpenGame, Player, PlayerStats } from '@shared/api'
-import type { AutoSpinState, Reels } from '@shared/game'
+import type { AutoSpinState, Grid, LineCount, Reels } from '@shared/game'
 import type { GameViewProps } from '../app/GameView/GameView'
 import type { AutoSpin, AutoSpinStopReason } from '../features/auto-spin'
 import type { PlayerGateController, PlayersData } from '../features/player'
 import type { SlotGame } from '../features/slot-machine'
 import {
   canSpin,
+  evaluateLines,
   evaluateSpin,
   gameReducer,
   initialGameState,
@@ -47,6 +48,21 @@ function play(state: GameState, spins: Reels[]): GameState {
   )
 }
 
+/** Play full grids at a line count */
+function playLines(state: GameState, lines: LineCount, grids: Grid[]): GameState {
+  return grids.reduce(
+    (s, grid) =>
+      gameReducer(
+        gameReducer(gameReducer(s, { type: 'LINES_SET', lines }), {
+          type: 'SPIN_STARTED',
+          result: evaluateLines(grid, lines)
+        }),
+        { type: 'SPIN_SETTLED' }
+      ),
+    state
+  )
+}
+
 function midSpin(state: GameState, reels: Reels): GameState {
   return gameReducer(state, { type: 'SPIN_STARTED', result: evaluateSpin(reels) })
 }
@@ -77,6 +93,7 @@ function fakeGame(state: GameState, extra: Partial<SlotGame> = {}): SlotGame {
     startSession: noop,
     resumeSession: noop,
     spin: noop,
+    setLines: noop,
     settleSpin: noop,
     restart: noop,
     switchPlayer: noop,
@@ -159,6 +176,25 @@ const LONG_LOG = play(
   Array.from({ length: 200 }, (_, i) => [LOSS, NEAR_MISS, WIN_20, LOSS_2, WIN_30][i % 5])
 )
 const BROKE = play(session(15), [LOSS])
+/** 3 lines: the top row pays 30 and the bottom 15, on a 30-coin bet */
+const TWO_ROWS: Grid = [
+  ['token', 'token', 'token'],
+  ['agent', 'prompt', 'token'],
+  ['prompt', 'agent', 'agent']
+]
+/** 5 lines: only one diagonal pays (20), on a 50-coin bet */
+const ONE_DIAGONAL: Grid = [
+  ['agent', 'token', 'prompt'],
+  ['prompt', 'agent', 'token'],
+  ['token', 'prompt', 'token']
+]
+/** 5 lines: 3 Agents in the middle and 3 Tokens on top */
+const JACKPOT_GRID: Grid = [
+  ['token', 'token', 'token'],
+  ['agent', 'agent', 'agent'],
+  ['prompt', 'prompt', 'token']
+]
+
 /** A full game: up to 145, then down to 0 */
 const ARC = play(FRESH, [
   ...[LOSS, WIN_20, LOSS, WIN_50, LOSS, WIN_15, WIN_30, LOSS, LOSS, LOSS, WIN_20, LOSS],
@@ -269,6 +305,30 @@ export const SCENARIOS: Scenario[] = [
     group: 'Game',
     label: 'Cannot afford, then Game Over',
     props: scenario({ game: fakeGame(BROKE) })
+  },
+  {
+    id: 'lines-3-win',
+    group: 'Lines',
+    label: '3 lines, two rows pay',
+    props: scenario({ game: fakeGame(playLines(PLAYED, 3, [TWO_ROWS])) })
+  },
+  {
+    id: 'lines-5-loss',
+    group: 'Lines',
+    label: '5 lines, a line pays but the spin loses',
+    props: scenario({ game: fakeGame(playLines(FRESH, 5, [ONE_DIAGONAL])) })
+  },
+  {
+    id: 'lines-5-jackpot',
+    group: 'Lines',
+    label: '5 lines, jackpot plus another line',
+    props: scenario({ game: fakeGame(playLines(PLAYED, 5, [JACKPOT_GRID])) })
+  },
+  {
+    id: 'lines-stepped-down',
+    group: 'Lines',
+    label: 'Coins ran short: down to fewer lines',
+    props: scenario({ game: fakeGame(playLines(PLAYED, 5, [ONE_DIAGONAL])) })
   },
   {
     id: 'game-over',

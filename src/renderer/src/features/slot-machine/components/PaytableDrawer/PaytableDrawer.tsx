@@ -1,8 +1,15 @@
 import type { ReactElement } from 'react'
-import { SPIN_COST, SYMBOLS, type SpinResult, type SymbolId } from '@shared/game'
-import { cx, formatChance } from '../../../../shared/lib/format'
+import { LINE_OPTIONS, SPIN_COST, SYMBOLS, type SpinResult, type SymbolId } from '@shared/game'
+import { cx, formatChance, formatPercent } from '../../../../shared/lib/format'
 import { Drawer } from '../../../../shared/ui'
-import { PAYTABLE, calculateOdds, calculateRuleChances, type PaytableRule } from '../../engine'
+import {
+  PAYTABLE,
+  calculateLineOdds,
+  calculateOdds,
+  calculateRuleChances,
+  type PaytableOdds,
+  type PaytableRule
+} from '../../engine'
 import { SymbolTile } from '../SymbolTile/SymbolTile'
 import styles from './PaytableDrawer.module.css'
 
@@ -33,6 +40,13 @@ function hitClass(ruleId: string, lastResult: SpinResult | null): string | false
 const ODDS = calculateOdds()
 const CHANCES = calculateRuleChances()
 const RETURN_PERCENT = Math.round(ODDS.returnToPlayer * 100)
+
+/** Exact odds per line count. 3 and 5 lines walk ~20,000 grids, so work them out once, on first open. */
+let lineOddsCache: PaytableOdds[] | null = null
+function lineOdds(): PaytableOdds[] {
+  lineOddsCache ??= LINE_OPTIONS.map((n) => (n === 1 ? ODDS : calculateLineOdds(n)))
+  return lineOddsCache
+}
 
 export function PaytableDrawer({ open, lastResult, onClose }: PaytableDrawerProps): ReactElement {
   return (
@@ -71,6 +85,37 @@ export function PaytableDrawer({ open, lastResult, onClose }: PaytableDrawerProp
       </p>
       <p className={styles.note}>
         Each spin costs {SPIN_COST} coins. Net is the payout minus that cost.
+      </p>
+
+      <h3 className={styles.subhead}>Lines</h3>
+      <p className={styles.note}>
+        Play 1, 3 or 5 lines at {SPIN_COST} coins each. 1 is the middle row, 3 adds the top and
+        bottom rows, and 5 adds both diagonals. Each line pays on its own.
+      </p>
+      {open && (
+        <table className={styles.lines}>
+          <thead>
+            <tr>
+              <th scope="col">Lines</th>
+              <th scope="col">Cost</th>
+              <th scope="col">Pays something</th>
+              <th scope="col">Comes out ahead</th>
+            </tr>
+          </thead>
+          <tbody>
+            {lineOdds().map((odds, i) => (
+              <tr key={LINE_OPTIONS[i]}>
+                <th scope="row">{LINE_OPTIONS[i]}</th>
+                <td>{LINE_OPTIONS[i] * SPIN_COST}</td>
+                <td>{formatPercent(odds.hitRate)}</td>
+                <td>{formatPercent(odds.winRate)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <p className={styles.note}>
+        More lines pay more often, but often less than the bet: a spin can pay and still lose.
       </p>
     </Drawer>
   )

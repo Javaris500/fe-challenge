@@ -52,6 +52,7 @@
   --text-display-sm: 40px;
   --text-display: 56px;
   --text-tile-icon: clamp(34px, 8vw, 76px);
+  --text-tile-icon-row: clamp(18px, 3.6vw, 34px);
 
   /* Type: weight, leading, tracking */
   --weight-regular: 400;
@@ -100,6 +101,7 @@
   --size-banner: 52px;
   --size-row: 44px;
   --size-chart: 120px;
+  --size-payline: 4px;
   --size-row-lg: 48px;
   --size-rail: 320px;
   --size-rail-collapsed: 52px;
@@ -150,6 +152,7 @@
   --shadow-menu: 0 12px 32px var(--color-scrim-strong);
   --shadow-popover: 0 16px 40px var(--color-scrim-strong);
   --shadow-win: inset 0 0 0 var(--ring-win) var(--color-win), 0 0 28px var(--color-win-glow);
+  --shadow-paid: inset 0 0 0 var(--ring-win) var(--color-text);
   --press-primary: 3px;
   --press: 1px;
   --blur-motion: 2px;
@@ -171,6 +174,8 @@
   --dur-burst: 800ms;
   --dur-burst-stagger: 120ms;
   --dur-jackpot: 1600ms;
+  --dur-payline: 2400ms;
+  --opacity-payline-rest: 0.25;
 
   /* Motion: easings */
   --ease-out: cubic-bezier(0.2, 0.7, 0.3, 1);

@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import type { OpenGame, Player, SlotApi } from '@shared/api'
-import { STARTING_CREDITS, type SaveStatus, type SessionSummary } from '@shared/game'
+import {
+  STARTING_CREDITS,
+  type LineCount,
+  type SaveStatus,
+  type SessionSummary
+} from '@shared/game'
 import { createSaveQueue, type SaveQueue } from '../../session/saveQueue'
 import {
   canSpin,
@@ -37,6 +42,8 @@ export interface SlotGame {
   resumeSession: () => void
   /** Charges the bet and picks the result; the reels just animate to it */
   spin: () => void
+  /** Lines for the next spin: 1, 3 or 5 */
+  setLines: (lines: LineCount) => void
   /** Call once the reels stop (ReelSet's onAllStopped) */
   settleSpin: () => void
   restart: () => void
@@ -126,8 +133,15 @@ export function useSlotGame(options: UseSlotGameOptions = {}): SlotGame {
 
   const spin = useCallback((): void => {
     if (!canSpin(stateRef.current)) return
-    send({ type: 'SPIN_STARTED', result: createSpin(random) })
+    send({ type: 'SPIN_STARTED', result: createSpin(random, stateRef.current.lines) })
   }, [send, random])
+
+  const setLines = useCallback(
+    (lines: LineCount): void => {
+      send({ type: 'LINES_SET', lines })
+    },
+    [send]
+  )
 
   const settleSpin = useCallback((): void => {
     const result = stateRef.current.pendingResult
@@ -180,6 +194,7 @@ export function useSlotGame(options: UseSlotGameOptions = {}): SlotGame {
     startSession,
     resumeSession,
     spin,
+    setLines,
     settleSpin,
     restart,
     switchPlayer,

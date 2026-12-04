@@ -6,6 +6,7 @@ import { PlayerGate, type PlayerGateController, type PlayersData } from '../../f
 import {
   CoinCounter,
   GameOverPanel,
+  LinesControl,
   PaytableDrawer,
   PaytableStrip,
   ReelSet,
@@ -99,6 +100,11 @@ export function GameView({
   const autoActive = auto.status === 'running' || auto.status === 'stopping'
   const locked = state.phase === 'spinning' || autoActive
   const won = state.lastResult?.outcome === 'win'
+  const bet = state.lines * SPIN_COST
+  const linesNote = state.linesReducedFrom
+    ? `Down to ${state.lines} ${state.lines === 1 ? 'line' : 'lines'} to fit your coins.`
+    : null
+  const note = [autoNote, linesNote].filter(Boolean).join(' ') || null
   const playerName = game.player?.name ?? ''
 
   // Clear log only hides rows; nothing is deleted
@@ -149,9 +155,11 @@ export function GameView({
             <div className={styles.tray}>
               <ReelSet
                 phase={state.phase}
-                reels={state.reels}
+                grid={state.grid}
+                rows={state.lines > 1 ? 3 : 1}
                 reducedMotion={reducedMotion}
-                highlight={won}
+                lineWins={state.lastResult?.lineWins}
+                ahead={won}
                 jackpot={state.lastResult !== null && isJackpot(state.lastResult)}
                 onReelStopped={sound.onReelStopped}
                 onAllStopped={game.settleSpin}
@@ -159,8 +167,9 @@ export function GameView({
               <ResultBanner
                 phase={state.phase}
                 result={state.lastResult}
-                bet={SPIN_COST}
-                note={autoNote}
+                bet={bet}
+                lines={state.lines}
+                note={note}
               />
             </div>
 
@@ -199,14 +208,21 @@ export function GameView({
             <div className={styles.controls}>
               <SpinButton
                 phase={state.phase}
-                bet={SPIN_COST}
+                bet={bet}
                 canSpin={game.canSpin}
                 autoActive={autoActive}
                 onSpin={game.spin}
               />
+              <LinesControl
+                lines={state.lines}
+                credits={state.credits}
+                enabled={!locked && state.phase !== 'gameOver'}
+                onChange={game.setLines}
+              />
               <AutoSpinControl
                 auto={auto}
                 credits={state.credits}
+                bet={bet}
                 canOpen={game.canSpin}
                 onOpen={autoSpin.openSetup}
                 onCancel={autoSpin.cancelSetup}

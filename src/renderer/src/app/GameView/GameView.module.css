@@ -33,6 +33,7 @@
 }
 
 .controls {
+  position: relative;
   display: flex;
   gap: var(--space-3);
   padding-bottom: var(--space-1);

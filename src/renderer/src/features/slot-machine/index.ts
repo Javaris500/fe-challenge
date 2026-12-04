@@ -15,6 +15,8 @@ export type {
   PaytableDrawerProps,
   PaytableStripProps
 } from './components/PaytableDrawer/PaytableDrawer'
+export { LinesControl } from './components/LinesControl/LinesControl'
+export type { LinesControlProps } from './components/LinesControl/LinesControl'
 export { GameOverPanel } from './components/GameOverPanel/GameOverPanel'
 export type { GameOverPanelProps } from './components/GameOverPanel/GameOverPanel'
 

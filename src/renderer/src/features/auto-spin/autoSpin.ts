@@ -9,7 +9,7 @@ import { canSpin, type GameState } from '../slot-machine/engine'
 export const AUTO_SPIN_COUNTS = [5, 10, 25] as const
 export type AutoSpinCount = (typeof AUTO_SPIN_COUNTS)[number]
 
-/** Any three of a kind stops auto-spin so the player sees it */
+/** Any three of a kind, on any line, stops auto-spin so the player sees it */
 export const BIG_WIN_PAYOUT = 30
 
 /** Pause between auto spins */
@@ -67,7 +67,8 @@ export function decideAutoSpin(auto: AutoSpinState, game: GameState): AutoSpinDe
 
   if (auto.status === 'stopping') return { action: 'stop', reason: 'stoppedByPlayer' }
   if (game.phase === 'gameOver') return { action: 'stop', reason: 'gameOver' }
-  if (auto.completed > 0 && (game.lastResult?.payout ?? 0) >= BIG_WIN_PAYOUT) {
+  const bigWin = game.lastResult?.lineWins.some((w) => w.payout >= BIG_WIN_PAYOUT) ?? false
+  if (auto.completed > 0 && bigWin) {
     return { action: 'stop', reason: 'bigWin' }
   }
   if (auto.completed >= auto.total) return { action: 'stop', reason: 'completed' }

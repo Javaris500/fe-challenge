@@ -26,3 +26,54 @@
 .set::after {
   right: var(--space-1);
 }
+
+/* Three rows: the notches only marked the middle line, so they go */
+.rows::before,
+.rows::after {
+  display: none;
+}
+
+/*
+ * Winning lines are drawn across the reels once, then fade back so the
+ * symbols stay readable. The outlined cells keep marking the win.
+ */
+.lines {
+  position: absolute;
+  inset: var(--space-2-5) var(--space-3-5);
+  width: calc(100% - 2 * var(--space-3-5));
+  height: calc(100% - 2 * var(--space-2-5));
+  overflow: visible;
+  pointer-events: none;
+}
+
+.line {
+  fill: none;
+  stroke: var(--color-win);
+  stroke-width: var(--size-payline);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 4px var(--color-win-glow));
+  stroke-dasharray: 1;
+  animation: payline var(--dur-payline) var(--ease-out) forwards;
+}
+
+@keyframes payline {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  30%,
+  70% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: var(--opacity-payline-rest);
+  }
+}
+
+.behind .line {
+  stroke: var(--color-text);
+  filter: none;
+}
