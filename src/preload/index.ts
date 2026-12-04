@@ -1,16 +1,17 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
-import type { SlotApi } from '@shared/api'
+import { IPC_CHANNELS, type SlotApi } from '@shared/api'
 
 const api: SlotApi = {
-  getOrCreatePlayer: (playerName: string) => ipcRenderer.invoke('get-or-create-player', playerName),
+  getOrCreatePlayer: (playerName: string) =>
+    ipcRenderer.invoke(IPC_CHANNELS.getOrCreatePlayer, playerName),
   startGame: (playerId: number, startingBalance: number) =>
-    ipcRenderer.invoke('start-game', playerId, startingBalance),
+    ipcRenderer.invoke(IPC_CHANNELS.startGame, playerId, startingBalance),
   endGame: (gameId: number, endingBalance: number) =>
-    ipcRenderer.invoke('end-game', gameId, endingBalance),
+    ipcRenderer.invoke(IPC_CHANNELS.endGame, gameId, endingBalance),
   recordSpin: (gameId: number, symbols: string, betAmount: number, winAmount: number) =>
-    ipcRenderer.invoke('record-spin', gameId, symbols, betAmount, winAmount),
-  getLeaderboard: () => ipcRenderer.invoke('get-leaderboard')
+    ipcRenderer.invoke(IPC_CHANNELS.recordSpin, gameId, symbols, betAmount, winAmount),
+  getLeaderboard: () => ipcRenderer.invoke(IPC_CHANNELS.getLeaderboard)
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to

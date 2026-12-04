@@ -6,6 +6,15 @@
  * all three sides are type-checked against the same shapes.
  */
 
+/** IPC channel names, used by both preload (invoke) and main (handle) */
+export const IPC_CHANNELS = {
+  getOrCreatePlayer: 'get-or-create-player',
+  startGame: 'start-game',
+  endGame: 'end-game',
+  recordSpin: 'record-spin',
+  getLeaderboard: 'get-leaderboard'
+} as const satisfies Record<keyof SlotApi, string>
+
 export interface Player {
   player_id: number
   name: string
