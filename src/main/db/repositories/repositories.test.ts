@@ -19,8 +19,9 @@ const isOpen = (gameId: number): boolean =>
     .end_time === null
 
 describe('database', () => {
-  it('never creates the same player twice', () => {
+  it('never creates the same player twice, and leaves no gaps in ids', () => {
     expect(getOrCreatePlayer(db, 'Ada').player_id).toBe(playerId)
+    expect(getOrCreatePlayer(db, 'Grace').player_id).toBe(playerId + 1)
   })
 
   it('saves spins with player stats, and ends a game with the balance its spins add up to', () => {

@@ -3,9 +3,16 @@ import type { Db } from '../connection'
 
 /** Return the player with this name, creating them first if the name is new */
 export function getOrCreatePlayer(db: Db, name: string): Player {
-  // The unique index on name makes the insert a no-op for an existing player
-  db.prepare('INSERT INTO players (name) VALUES (?) ON CONFLICT (name) DO NOTHING').run(name)
-  return db.prepare('SELECT * FROM players WHERE name = ?').get(name) as Player
+  const find = (): Player | undefined =>
+    db.prepare('SELECT * FROM players WHERE name = ?').get(name) as Player | undefined
+  // Look up first: with AUTOINCREMENT, an insert that hits the unique name
+  // still uses up an id, which would leave gaps in player_id.
+  return db.transaction((): Player => {
+    const existing = find()
+    if (existing) return existing
+    db.prepare('INSERT INTO players (name) VALUES (?)').run(name)
+    return find() as Player
+  })()
 }
 
 /** Top 10 players by highest balance reached */
