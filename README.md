@@ -102,10 +102,9 @@ The three symbols carry the brief's colours, plus an icon and a label so colour 
 | 3 Prompts                            |                         | **30** | +20 |
 | 2 Agents + 1 Token                   | 2 Greens + 1 Blue       | **20** | +10 |
 | 2 Agents + 1 Prompt                  |                         | **15** |  +5 |
-| 2 Tokens + 1 Agent                   |                         | **10** |   0 |
 | Anything else, including one of each | 1 Green, 1 Blue, 1 Pink |  **0** | −10 |
 
-Every rule from the brief is implemented exactly. The three blank rows in the middle column are rules this game adds.
+Every rule from the brief is implemented exactly. The two blank rows in the middle column are rules this game adds. Every match pays more than the 10-coin cost, so every match is a real win.
 
 ---
 
@@ -265,15 +264,15 @@ Each reel picks a symbol independently with equal weights, using `crypto.getRand
 
 There are only 27 possible results, so the odds are exact rather than estimated:
 
-| Measure                                            | Value                                                |
-| -------------------------------------------------- | ---------------------------------------------------- |
-| Return to player                                   | **90.7%**, or 245 coins back for every 270 spent     |
-| Spins that pay something                           | **44.4%** (12 of 27)                                 |
-| Spins that come out ahead                          | **33.3%** (9 of 27)                                  |
-| Median game length (`yarn simulate`, 20,000 games) | **56 spins**, with the middle 80% between 19 and 236 |
-| Median best balance in a game                      | **135 coins**                                        |
+| Measure                                            | Value                                               |
+| -------------------------------------------------- | --------------------------------------------------- |
+| Return to player                                   | **79.6%**, or 215 coins back for every 270 spent    |
+| Spins that pay something                           | **33.3%** (9 of 27)                                 |
+| Spins that come out ahead                          | **33.3%** (9 of 27): every payout beats the cost    |
+| Median game length (`yarn simulate`, 20,000 games) | **34 spins**, with the middle 80% between 15 and 98 |
+| Median best balance in a game                      | **120 coins**                                       |
 
-A win is judged on the **net**, not the payout. So 2 Tokens + 1 Agent (pays 10 on a 10-coin spin) is shown as **Break even**, not as a win. No rule pays between 0 and 10, because a payout of 5 would be a loss that looks like a win.
+A win is judged on the **net**, not the payout. No rule pays 10 or less, because getting your 10 coins back, or 5 of them, would look like a win without being one. An earlier version paid 10 for 2 Tokens + 1 Agent: it made 44% of spins "match" and stretched the median game to 56 spins, with 1 game in 10 lasting more than 236. Removing it brought the game to the numbers above.
 
 ---
 
@@ -351,9 +350,9 @@ Each rule is data, such as `{ agent: 2, token: 1 }`, and the evaluator compares 
 </details>
 
 <details open>
-<summary><b>Equal reel weights and a 90.7% return</b></summary>
+<summary><b>Equal reel weights and a 79.6% return</b></summary>
 
-Equal weights give 27 equally likely results, so the odds can be calculated exactly and a reviewer can check them by hand. The payouts were tuned so a game lasts about 56 spins: long enough to enjoy, short enough to reach Game Over. The trade-off is that weighting the reels would allow rarer jackpots, but at the cost of odds that are harder to reason about.
+Equal weights give 27 equally likely results, so the odds can be calculated exactly and a reviewer can check them by hand. The paytable was tuned so a game lasts about 34 spins: long enough to enjoy, short enough to reach Game Over in a few minutes. Rather than weighting the reels to make matches rarer, the break-even rule was removed. That kept every rule from the brief as written and kept the odds easy to check. The trade-off is that weighted reels could allow rarer, bigger jackpots, but the odds would be harder to reason about.
 
 </details>
 
@@ -415,11 +414,11 @@ Agents, Tokens and Prompts, along with a **Run** button, give the game a theme t
 yarn test
 ```
 
-| Suite                                  | Runs on                           | Tests | Covers                                                                                                                             |
-| -------------------------------------- | --------------------------------- | ----: | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `engine/payout.test.ts`                | Node                              |     5 | All 27 results against the paytable, the brief's examples, win / break-even / loss by net, exact odds, mapping randomness to reels |
-| `engine/reducer.test.ts`               | Node                              |     5 | Cost before and payout after, no double spin, Game Over below 10 coins, restart, resume equal to replay                            |
-| `db/repositories/repositories.test.ts` | Electron's Node, in-memory SQLite |     6 | Unique players, spin transactions and stats, rollback, one open game, crash cleanup, close on quit                                 |
+| Suite                                  | Runs on                           | Tests | Covers                                                                                                                                    |
+| -------------------------------------- | --------------------------------- | ----: | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `engine/payout.test.ts`                | Node                              |     5 | All 27 results against the paytable, the brief's examples, win / break-even / loss judged by net, exact odds, mapping randomness to reels |
+| `engine/reducer.test.ts`               | Node                              |     5 | Cost before and payout after, no double spin, Game Over below 10 coins, restart, resume equal to replay                                   |
+| `db/repositories/repositories.test.ts` | Electron's Node, in-memory SQLite |     6 | Unique players, spin transactions and stats, rollback, one open game, crash cleanup, close on quit                                        |
 
 The database tests run on **Electron's Node** (`ELECTRON_RUN_AS_NODE=1`). `better-sqlite3` is compiled for Electron, so this tests exactly the binary the app uses.
 
