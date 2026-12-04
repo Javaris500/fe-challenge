@@ -483,7 +483,7 @@ The history tells the story in order. Each commit is one logical change. Every c
 | **5. Interface**     | `feat(ui)` … `feat(app): compose the game screen`              | Design tokens, components, layout                                |
 | **6. Polish**        | `fix(ui)`                                                      | Cross-platform icons, copy, mobile viewport                      |
 | **7. Extras**        | `feat(paytable)` … `feat(slot-machine): celebrate the jackpot` | Odds in the paytable, the balance chart, the jackpot moment      |
-| **8. Paylines**      | `feat(engine)` … `docs: document paylines`                     | Line scoring, the grid column, three rows and the lines picker   |
+| **8. Paylines**      | `feat(engine)` … `docs: list lines as a bonus`                 | Lines, the grid column, harder odds, volatility, invariants      |
 
 ```bash
 git log --oneline --reverse
